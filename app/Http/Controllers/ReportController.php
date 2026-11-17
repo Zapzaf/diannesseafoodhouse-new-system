@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\DeliveryReportExport;
 use App\Exports\TransactionReportExport;
 use App\Models\Branch;
+use App\Models\Category;
 use App\Models\Delivery;
 use App\Models\DeliveryItem;
 use App\Models\Feedback;
@@ -61,7 +62,35 @@ class ReportController extends Controller
             'branchId' => $branchId,
             'branches' => Branch::query()->where('is_active', true)->orderBy('name')->get(),
             'selectedBranchId' => $branchId,
+            'categories' => $this->inventoryCategoryOptions($branchId),
+            'selectedCategoryIds' => $data['categoryIds'],
         ]);
+    }
+
+    /**
+     * Categories offered in the Inventory Report's category filter — only
+     * those that actually have items in the current branch (if any).
+     */
+    private function inventoryCategoryOptions(?int $branchId): \Illuminate\Support\Collection
+    {
+        return Category::query()
+            ->with('location')
+            ->when($branchId, fn ($q, $id) => $q->whereHas('items', fn ($items) => $items->withTrashed()->where('branch_id', $id)))
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function validatedCategoryIds(Request $request): array
+    {
+        $validated = $request->validate([
+            'category_ids' => ['nullable', 'array'],
+            'category_ids.*' => ['integer'],
+        ]);
+
+        return array_values(array_unique(array_map('intval', $validated['category_ids'] ?? [])));
     }
 
     public function inventoryExport(Request $request)
@@ -80,11 +109,12 @@ class ReportController extends Controller
      * Shared by the report page and its Excel export, so both always show
      * the exact same numbers for a given date/branch.
      *
-     * @return array{snapshotItems: \Illuminate\Support\Collection, lowStockItems: \Illuminate\Support\Collection, totalItems: int, totalQuantity: float, totalValueAsOf: float, hasAnyCostData: bool, lowStockCount: int, asOfDate: string, branchId: ?int}
+     * @return array{snapshotItems: \Illuminate\Support\Collection, lowStockItems: \Illuminate\Support\Collection, totalItems: int, totalQuantity: float, totalValueAsOf: float, hasAnyCostData: bool, lowStockCount: int, asOfDate: string, branchId: ?int, categoryIds: array<int, int>}
      */
     private function buildInventoryAsOfSnapshot(Request $request): array
     {
         $branchId = $this->resolveBranchId($request);
+        $categoryIds = $this->validatedCategoryIds($request);
 
         // The Low Stock Alert is a live, right-now operational warning —
         // always today's actual stock, independent of whatever date the
@@ -92,6 +122,7 @@ class ReportController extends Controller
         $items = Item::query()
             ->with(['category.location', 'branch'])
             ->when($branchId, fn ($q, $id) => $q->where('branch_id', $id))
+            ->when($categoryIds, fn ($q, $ids) => $q->whereIn('category_id', $ids))
             ->orderBy('name')
             ->get();
 
@@ -128,6 +159,7 @@ class ReportController extends Controller
             ->withTrashed()
             ->with(['category.location', 'branch'])
             ->when($branchId, fn ($q, $id) => $q->where('branch_id', $id))
+            ->when($categoryIds, fn ($q, $ids) => $q->whereIn('category_id', $ids))
             // Keep items only deleted after the cutoff — still existed then.
             ->where(fn ($q) => $q->whereNull('deleted_at')->orWhere('deleted_at', '>', $cutoff))
             ->select('items.*')
@@ -166,6 +198,7 @@ class ReportController extends Controller
             'lowStockCount' => $lowStockCount,
             'asOfDate' => $asOfDate,
             'branchId' => $branchId,
+            'categoryIds' => $categoryIds,
         ];
     }
 
@@ -521,7 +554,7 @@ class ReportController extends Controller
             ->through(fn (DeliveryItem $deliveryItem) => [
                 'id' => $deliveryItem->id,
                 'reference_number' => $deliveryItem->delivery->reference_number,
-                'date' => optional($deliveryItem->delivery->created_at)->format('M d, Y H:i'),
+                'date' => optional($deliveryItem->delivery->delivery_date ?? $deliveryItem->delivery->created_at)->format('M d, Y'),
                 'destination' => $deliveryItem->delivery->destinationBranch?->name,
                 'source' => $deliveryItem->delivery->sourceBranch?->name ?? $deliveryItem->delivery->supplier?->name,
                 'item_name' => $deliveryItem->description ?: ($deliveryItem->item?->name ?? $deliveryItem->sourceItem?->name ?? 'Unspecified item'),
@@ -739,8 +772,11 @@ class ReportController extends Controller
             ->when(! $request->user()->isAdmin(), fn (Builder $query) => $this->scopeDeliveryRowsToBranch($query, (int) $request->user()->branch_id))
             ->when($branchId, fn (Builder $query, int $id) => $this->scopeDeliveryRowsToBranch($query, $id))
             ->when($status, fn (Builder $query, string $selectedStatus) => $query->where('deliveries.status', $selectedStatus))
-            ->whereDate('deliveries.created_at', '>=', $dateFrom)
-            ->whereDate('deliveries.created_at', '<=', $dateTo)
+            // Filter and sort by the actual delivery date; older rows without
+            // one fall back to the day they were encoded.
+            ->whereRaw('COALESCE(deliveries.delivery_date, DATE(deliveries.created_at)) >= ?', [$dateFrom])
+            ->whereRaw('COALESCE(deliveries.delivery_date, DATE(deliveries.created_at)) <= ?', [$dateTo])
+            ->orderByRaw('COALESCE(deliveries.delivery_date, DATE(deliveries.created_at)) DESC')
             ->orderByDesc('deliveries.created_at')
             ->orderBy('delivery_items.id');
     }
@@ -750,8 +786,8 @@ class ReportController extends Controller
         return Delivery::query()
             ->when(! $request->user()->isAdmin(), fn (Builder $query) => $this->scopeDeliveryRowsToBranch($query, (int) $request->user()->branch_id))
             ->when($branchId, fn (Builder $query, int $id) => $this->scopeDeliveryRowsToBranch($query, $id))
-            ->whereDate('created_at', '>=', $dateFrom)
-            ->whereDate('created_at', '<=', $dateTo);
+            ->whereRaw('COALESCE(delivery_date, DATE(created_at)) >= ?', [$dateFrom])
+            ->whereRaw('COALESCE(delivery_date, DATE(created_at)) <= ?', [$dateTo]);
     }
 
     private function scopeDeliveryRowsToBranch(Builder $query, int $branchId): Builder

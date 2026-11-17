@@ -90,7 +90,7 @@
                     <thead class="table-dark">
                         <tr>
                             <th>Delivery Reference</th>
-                            <th>Date</th>
+                            <th>Delivery Date</th>
                             <th>Destination</th>
                             <th>Source</th>
                             <th>Item</th>

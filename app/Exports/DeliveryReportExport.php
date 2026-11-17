@@ -30,7 +30,7 @@ class DeliveryReportExport implements FromCollection, WithHeadings, WithTitle, W
     {
         $rows = $this->deliveryItems->map(fn (DeliveryItem $deliveryItem): array => [
             $deliveryItem->delivery?->reference_number ?? '',
-            $deliveryItem->delivery?->created_at?->format('Y-m-d H:i') ?? '',
+            ($deliveryItem->delivery?->delivery_date ?? $deliveryItem->delivery?->created_at)?->format('Y-m-d') ?? '',
             $deliveryItem->delivery?->destinationBranch?->name ?? '',
             $this->sourceName($deliveryItem),
             $this->itemName($deliveryItem),
@@ -53,7 +53,7 @@ class DeliveryReportExport implements FromCollection, WithHeadings, WithTitle, W
     {
         return [
             'Delivery Reference',
-            'Date',
+            'Delivery Date',
             'Destination',
             'Source',
             'Item',

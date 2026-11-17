@@ -15,15 +15,50 @@
                     <label class="form-label small fw-semibold mb-1">As of Date</label>
                     <input type="date" name="as_of_date" class="form-control" max="{{ now()->toDateString() }}" value="{{ $asOfDate }}">
                 </div>
-                <div class="col-md-3 d-flex gap-2">
+                @php
+                    $selectedCategoryLookup = array_flip($selectedCategoryIds);
+                    $selectedCategoryNames = $categories->filter(fn ($c) => isset($selectedCategoryLookup[$c->id]))->pluck('name');
+                    $categoryButtonLabel = $selectedCategoryNames->isEmpty()
+                        ? 'All Categories'
+                        : ($selectedCategoryNames->count() <= 2 ? $selectedCategoryNames->implode(', ') : $selectedCategoryNames->count().' categories selected');
+                @endphp
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Category</label>
+                    <div class="dropdown" id="categoryFilter">
+                        <button class="form-select text-start text-truncate" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                            <span data-category-label>{{ $categoryButtonLabel }}</span>
+                        </button>
+                        <div class="dropdown-menu p-2 w-100 shadow-sm" style="min-width: 260px;">
+                            <input type="search" class="form-control form-control-sm mb-2" placeholder="Search categories..." data-category-search>
+                            <div class="d-flex justify-content-between small mb-2 px-1">
+                                <a href="#" class="text-decoration-none" data-category-all>Select all</a>
+                                <a href="#" class="text-decoration-none text-muted" data-category-clear>Clear</a>
+                            </div>
+                            <div style="max-height: 260px; overflow-y: auto;">
+                                @forelse($categories as $category)
+                                <label class="dropdown-item d-flex align-items-center gap-2 rounded px-2 py-1 mb-0" style="cursor:pointer;" data-category-option data-name="{{ strtolower($category->name.' '.($category->location?->name ?? '')) }}">
+                                    <input type="checkbox" class="form-check-input m-0" name="category_ids[]" value="{{ $category->id }}" data-label="{{ $category->name }}" @checked(isset($selectedCategoryLookup[$category->id]))>
+                                    <span class="text-truncate">{{ $category->name }}@if($category->location) <span class="text-muted small">— {{ $category->location->name }}</span>@endif</span>
+                                </label>
+                                @empty
+                                <div class="text-muted small px-2 py-1">No categories found.</div>
+                                @endforelse
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
                     <button type="submit" class="btn btn-primary">View</button>
-                    <a href="{{ route('reports.inventory.export', ['as_of_date' => $asOfDate]) }}" class="btn btn-success text-white text-nowrap">
+                    <a href="{{ route('reports.inventory.export', array_filter(['as_of_date' => $asOfDate, 'category_ids' => $selectedCategoryIds])) }}" class="btn btn-success text-white text-nowrap">
                         <i data-lucide="file-spreadsheet" class="me-1" style="width:16px;height:16px;"></i> Export to Excel
                     </a>
                 </div>
             </form>
             @if($asOfDate !== now()->toDateString())
             <div class="alert alert-info small py-2 mb-0 mt-3">Showing inventory as of <strong>{{ \Illuminate\Support\Carbon::parse($asOfDate)->format('M d, Y') }}</strong>. <a href="{{ route('reports.inventory.index') }}" class="alert-link">Back to today</a>.</div>
+            @endif
+            @if(! empty($selectedCategoryIds))
+            <div class="alert alert-info small py-2 mb-0 mt-3">Filtered to <strong>{{ $selectedCategoryNames->implode(', ') }}</strong>. <a href="{{ route('reports.inventory.index', ['as_of_date' => $asOfDate]) }}" class="alert-link">Show all categories</a>.</div>
             @endif
             <p class="form-text text-muted mb-0 mt-2">Unit cost is the most recent purchase price on or before this date; items never purchased before then show today's current cost instead.</p>
             @if(! $hasAnyCostData)
@@ -186,5 +221,43 @@
     </div>
     @endif
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const root = document.getElementById('categoryFilter');
+    if (!root) return;
+
+    const label = root.querySelector('[data-category-label]');
+    const search = root.querySelector('[data-category-search]');
+    const options = Array.from(root.querySelectorAll('[data-category-option]'));
+    const boxes = () => options.map(o => o.querySelector('input[type=checkbox]'));
+
+    function updateLabel() {
+        const names = boxes().filter(b => b.checked).map(b => b.dataset.label);
+        label.textContent = names.length === 0 ? 'All Categories'
+            : names.length <= 2 ? names.join(', ')
+            : names.length + ' categories selected';
+    }
+
+    root.addEventListener('change', e => { if (e.target.matches('input[type=checkbox]')) updateLabel(); });
+
+    search.addEventListener('input', function () {
+        const term = this.value.trim().toLowerCase();
+        options.forEach(o => { o.classList.toggle('d-none', term !== '' && !o.dataset.name.includes(term)); });
+    });
+
+    // "Select all" only affects categories visible under the current search.
+    root.querySelector('[data-category-all]').addEventListener('click', e => {
+        e.preventDefault();
+        options.filter(o => !o.classList.contains('d-none')).forEach(o => { o.querySelector('input').checked = true; });
+        updateLabel();
+    });
+    root.querySelector('[data-category-clear]').addEventListener('click', e => {
+        e.preventDefault();
+        boxes().forEach(b => { b.checked = false; });
+        updateLabel();
+    });
+});
+</script>
 @endsection
 

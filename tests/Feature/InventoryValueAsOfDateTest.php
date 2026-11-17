@@ -175,3 +175,40 @@ it('excludes an item that was soft-deleted before the chosen date', function () 
             return true;
         });
 });
+
+it('filters the inventory report by multiple selected categories', function () {
+    $user = User::factory()->create(['role' => 'admin']);
+    $branch = Branch::create(['name' => 'Cat Branch', 'address' => 'Test Address', 'is_active' => true]);
+    $location = Location::create(['name' => 'Cat Location', 'branch_id' => $branch->id]);
+
+    $makeItem = function (string $name) use ($user, $branch, $location) {
+        $category = Category::create(['name' => $name.' Category', 'branch_id' => $branch->id, 'location_id' => $location->id]);
+        Item::create([
+            'name' => $name,
+            'category_id' => $category->id,
+            'branch_id' => $branch->id,
+            'unit' => 'kg',
+            'quantity' => 1,
+            'unit_price' => 10,
+            'low_stock_threshold' => 5,
+            'created_by' => $user->id,
+        ]);
+
+        return $category;
+    };
+
+    $fish = $makeItem('Fish');
+    $crab = $makeItem('Crab');
+    $makeItem('Squid');
+
+    $this->actingAs($user)
+        ->get(route('reports.inventory.index', ['category_ids' => [$fish->id, $crab->id]]))
+        ->assertOk()
+        ->assertViewHas('selectedCategoryIds', [$fish->id, $crab->id])
+        ->assertViewHas('snapshotItemsPage', fn ($items) => $items->getCollection()->pluck('name')->sort()->values()->all() === ['Crab', 'Fish'])
+        ->assertViewHas('lowStockItemsPage', fn ($items) => $items->getCollection()->pluck('name')->sort()->values()->all() === ['Crab', 'Fish']);
+
+    $this->actingAs($user)
+        ->get(route('reports.inventory.index'))
+        ->assertViewHas('snapshotItemsPage', fn ($items) => $items->total() === 3);
+});
