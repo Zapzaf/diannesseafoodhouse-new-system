@@ -99,6 +99,7 @@ class DeliveryController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.delivery_item_id' => ['required', 'exists:delivery_items,id'],
             'items.*.allocated_to' => ['required', 'in:inventory,production'],
+            ...DeliveryApvService::rules(),
         ]);
 
         if ($delivery->status === 'received') {
@@ -138,7 +139,12 @@ class DeliveryController extends Controller
                 }
             }
 
-            $this->deliveryApvService->createForDelivery($delivery, $request->user()->id);
+            $this->deliveryApvService->createForDelivery(
+                $delivery,
+                $request->user()->id,
+                $validated['voucher_type'] ?? 'apv',
+                \Illuminate\Support\Arr::only($validated, ['pcv_no', 'cv_no', 'cv_payment_method']),
+            );
         });
 
         return response()->json($delivery->refresh()->load('items.item'));

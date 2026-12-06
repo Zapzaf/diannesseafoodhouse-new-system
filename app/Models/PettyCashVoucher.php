@@ -10,6 +10,7 @@ class PettyCashVoucher extends Model
 {
     protected $fillable = [
         'branch_id',
+        'delivery_id',
         'supplier_id',
         'date',
         'pcv_no',

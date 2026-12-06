@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Branch;
+use App\Models\CheckVoucher;
+use App\Models\PettyCashVoucher;
 use App\Models\Category;
 use App\Models\ChartOfAccount;
 use App\Models\Delivery;
@@ -178,4 +180,103 @@ it('blocks deleting a delivery whose APV already has payments', function () {
         ->toThrow(ValidationException::class);
 
     expect(Delivery::count())->toBe(1)->and(PurchaseVoucher::count())->toBe(1);
+});
+
+it('records the approved delivery as a PCV when PCV is chosen', function () {
+    $ctx = makeDeliveryApvContext();
+    $delivery = makePendingSupplierDelivery($ctx, ['amount_w_vat' => 1120], [[300, 1], [100, 2]]);
+
+    $this->actingAs($ctx['manager'])->post(route('deliveries.approve', $delivery), [
+        'items' => $delivery->items->map(fn ($i) => ['delivery_item_id' => $i->id, 'allocated_to' => 'inventory'])->all(),
+        'voucher_type' => 'pcv',
+        'pcv_no' => 'PCV-0501',
+    ])->assertRedirect(route('deliveries.index'));
+
+    $pcv = PettyCashVoucher::with('items')->sole();
+    expect(PurchaseVoucher::count())->toBe(0)
+        ->and(CheckVoucher::count())->toBe(0)
+        ->and($delivery->fresh()->voucher_type)->toBe('pcv')
+        ->and($pcv->delivery_id)->toBe($delivery->id)
+        ->and($pcv->pcv_no)->toBe('PCV-0501')
+        ->and($pcv->supplier_id)->toBe($ctx['supplier']->id)
+        ->and($pcv->branch_id)->toBe($ctx['branch']->id)
+        ->and($pcv->date->toDateString())->toBe('2026-11-01')
+        ->and($pcv->items)->toHaveCount(2)
+        ->and($pcv->total)->toBe(1120.0);
+});
+
+it('records the approved delivery as a COD Purchase CV when CV is chosen', function () {
+    $ctx = makeDeliveryApvContext();
+    $delivery = makePendingSupplierDelivery($ctx, ['amount_w_vat' => 1120, 'ewt_rate' => 0.01]);
+
+    $this->actingAs($ctx['manager'])->post(route('deliveries.approve', $delivery), [
+        'items' => $delivery->items->map(fn ($i) => ['delivery_item_id' => $i->id, 'allocated_to' => 'inventory'])->all(),
+        'voucher_type' => 'cv',
+        'cv_no' => '2700',
+        'cv_payment_method' => 'check',
+    ])->assertRedirect(route('deliveries.index'));
+
+    $cv = CheckVoucher::with('receipts')->sole();
+    expect(PurchaseVoucher::count())->toBe(0)
+        ->and($delivery->fresh()->voucher_type)->toBe('cv')
+        ->and($cv->delivery_id)->toBe($delivery->id)
+        ->and($cv->type)->toBe('cod_purchase')
+        ->and($cv->cv_no)->toBe('2700')
+        ->and($cv->payment_method)->toBe('check')
+        ->and($cv->payee_name)->toBe('Fish Supplier')
+        ->and($cv->si_no)->toBe('SI-100')
+        ->and((float) $cv->amount_w_vat)->toBe(1120.0)
+        ->and((float) $cv->ewt_amount)->toBe(10.0)
+        ->and((float) $cv->amount_paid)->toBe(1110.0)
+        ->and($cv->receipts)->toHaveCount(1)
+        ->and((float) $cv->receipts[0]->amount_w_vat)->toBe(1120.0);
+});
+
+it('requires the voucher number when PCV or CV is chosen', function () {
+    $ctx = makeDeliveryApvContext();
+    $delivery = makePendingSupplierDelivery($ctx, ['amount_w_vat' => 200]);
+    $items = $delivery->items->map(fn ($i) => ['delivery_item_id' => $i->id, 'allocated_to' => 'inventory'])->all();
+
+    $this->actingAs($ctx['manager'])
+        ->post(route('deliveries.approve', $delivery), ['items' => $items, 'voucher_type' => 'pcv'])
+        ->assertSessionHasErrors('pcv_no');
+
+    $this->actingAs($ctx['manager'])
+        ->post(route('deliveries.approve', $delivery), ['items' => $items, 'voucher_type' => 'cv'])
+        ->assertSessionHasErrors(['cv_no', 'cv_payment_method']);
+
+    expect($delivery->fresh()->status)->toBe('pending');
+});
+
+it('uses the chosen voucher when a manager logs an auto-approved delivery', function () {
+    $ctx = makeDeliveryApvContext();
+
+    $this->actingAs($ctx['manager'])->post(route('deliveries.store'), [
+        'supplier_id' => $ctx['supplier']->id,
+        'destination_branch_id' => $ctx['branch']->id,
+        'amount_w_vat' => 560,
+        'voucher_type' => 'pcv',
+        'pcv_no' => 'PCV-0777',
+        'items' => [[
+            'description' => 'Fresh fish', 'item_id' => $ctx['item']->id, 'quantity' => 2,
+            'unit' => 'kg', 'price' => 560, 'allocated_to' => 'inventory',
+        ]],
+    ])->assertRedirect(route('deliveries.index'));
+
+    expect(PettyCashVoucher::sole()->pcv_no)->toBe('PCV-0777')
+        ->and(PurchaseVoucher::count())->toBe(0);
+});
+
+it('deletes an unreplenished PCV and a draft CV together with their deliveries', function () {
+    $ctx = makeDeliveryApvContext();
+    $pcvDelivery = makePendingSupplierDelivery($ctx, ['amount_w_vat' => 200]);
+    $cvDelivery = makePendingSupplierDelivery($ctx, ['amount_w_vat' => 300]);
+    $service = app(\App\Services\DeliveryApvService::class);
+    $service->createForDelivery($pcvDelivery, $ctx['manager']->id, 'pcv', ['pcv_no' => 'P-1']);
+    $service->createForDelivery($cvDelivery, $ctx['manager']->id, 'cv', ['cv_no' => 'C-1', 'cv_payment_method' => 'cash']);
+
+    app(DeliveryDeletionService::class)->delete($pcvDelivery->fresh(), $ctx['manager']->id);
+    app(DeliveryDeletionService::class)->delete($cvDelivery->fresh(), $ctx['manager']->id);
+
+    expect(PettyCashVoucher::count())->toBe(0)->and(CheckVoucher::count())->toBe(0);
 });

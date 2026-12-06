@@ -12,6 +12,7 @@ class CheckVoucher extends Model
 {
     protected $fillable = [
         'branch_id',
+        'delivery_id',
         'supplier_id',
         'date',
         'cv_no',

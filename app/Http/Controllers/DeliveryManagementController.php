@@ -180,7 +180,9 @@ class DeliveryManagementController extends Controller
             ? false
             : ($request->user()->isAdmin() || $request->user()->isBranchManager());
 
-        DB::transaction(function () use ($validated, $request, $isAutoApprove): void {
+        $voucherOptions = $isAutoApprove ? $request->validate(DeliveryApvService::rules()) : [];
+
+        DB::transaction(function () use ($validated, $request, $isAutoApprove, $voucherOptions): void {
             $transferSourceItemId = $request->integer('source_item_id') ?: null;
             $sourceItem = $transferSourceItemId ? Item::query()->find($transferSourceItemId) : null;
 
@@ -261,7 +263,12 @@ class DeliveryManagementController extends Controller
 
             if ($isAutoApprove) {
                 $this->createProductionOrderFromDelivery($delivery, $request->user()->id);
-                $this->deliveryApvService->createForDelivery($delivery, $request->user()->id);
+                $this->deliveryApvService->createForDelivery(
+                    $delivery,
+                    $request->user()->id,
+                    $voucherOptions['voucher_type'] ?? 'apv',
+                    Arr::only($voucherOptions, ['pcv_no', 'cv_no', 'cv_payment_method']),
+                );
             }
         });
 
@@ -491,6 +498,16 @@ class DeliveryManagementController extends Controller
                     ->where('status', 'unpaid')
                     ->whereDate('date', $oldDate)
                     ->update(['date' => $newDate]);
+
+                $delivery->pettyCashVoucher()
+                    ->whereNull('check_voucher_id')
+                    ->whereDate('date', $oldDate)
+                    ->update(['date' => $newDate]);
+
+                $delivery->checkVoucher()
+                    ->where('status', 'draft')
+                    ->whereDate('date', $oldDate)
+                    ->update(['date' => $newDate]);
             }
         });
 
@@ -512,6 +529,7 @@ class DeliveryManagementController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.delivery_item_id' => ['required', 'exists:delivery_items,id'],
             'items.*.allocated_to' => ['required', 'in:inventory,production'],
+            ...DeliveryApvService::rules(),
         ]);
 
         if ($delivery->status === 'received') {
@@ -640,7 +658,12 @@ class DeliveryManagementController extends Controller
             }
 
             $this->createProductionOrderFromDelivery($delivery, $request->user()->id);
-            $this->deliveryApvService->createForDelivery($delivery, $request->user()->id);
+            $this->deliveryApvService->createForDelivery(
+                $delivery,
+                $request->user()->id,
+                $validated['voucher_type'] ?? 'apv',
+                Arr::only($validated, ['pcv_no', 'cv_no', 'cv_payment_method']),
+            );
         });
 
         return redirect()->route('deliveries.index')->with('success', 'Delivery approved successfully.');

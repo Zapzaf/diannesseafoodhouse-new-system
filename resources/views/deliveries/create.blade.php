@@ -174,6 +174,14 @@
                         </table>
                     </div>
 
+                    @if(auth()->user()?->isAdmin() || auth()->user()?->isBranchManager())
+                        {{-- Saved deliveries from admins/managers are approved immediately --}}
+                        <div class="mt-4 border-top pt-3">
+                            @include('deliveries._voucher-fields', ['fieldId' => 'create-voucher'])
+                            <div class="form-text">Supplier deliveries you save are approved right away and encoded to Purchases using this choice. Branch transfers are not encoded.</div>
+                        </div>
+                    @endif
+
                     <div class="mt-4 d-flex justify-content-end gap-3">
                         <a href="{{ route('deliveries.index') }}" class="btn btn-secondary text-white px-4">Cancel</a>
                         <button type="submit" class="btn btn-primary px-4 d-flex align-items-center gap-2">

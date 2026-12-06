@@ -52,6 +52,30 @@ class DeliveryDeletionService
                 $apv->delete();
             }
 
+            // Same for a PCV — until it has been replenished by a CV.
+            $pcv = $delivery->pettyCashVoucher()->lockForUpdate()->first();
+            if ($pcv) {
+                if ($pcv->isReplenished()) {
+                    throw ValidationException::withMessages([
+                        'delivery' => 'Cannot delete this delivery — its PCV '.$pcv->pcv_no
+                            .' has already been replenished. Remove the replenishment first.',
+                    ]);
+                }
+                $pcv->delete();
+            }
+
+            // And a COD CV — only while it is still a draft (not yet issued).
+            $cv = $delivery->checkVoucher()->lockForUpdate()->first();
+            if ($cv) {
+                if ($cv->status !== 'draft' || $cv->checkRegisterEntry()->exists()) {
+                    throw ValidationException::withMessages([
+                        'delivery' => 'Cannot delete this delivery — its CV '.$cv->cv_no
+                            .' has already been issued. Delete or void the CV first.',
+                    ]);
+                }
+                $cv->delete();
+            }
+
             foreach ($productions as $production) {
                 $this->reverseProduction($production, $reference, $actorId);
                 $production->delete(); // cascades inputs, outputs, wastage reports/items

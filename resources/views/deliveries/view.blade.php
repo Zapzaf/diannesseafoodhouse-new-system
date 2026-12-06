@@ -105,7 +105,7 @@
         </div>
 
         {{-- BIR / Tax Details Card --}}
-        @if($delivery->tin || $delivery->address || $delivery->si_no || (float) $delivery->amount_w_vat > 0 || $delivery->purchaseVoucher)
+        @if($delivery->tin || $delivery->address || $delivery->si_no || (float) $delivery->amount_w_vat > 0 || $delivery->purchaseVoucher || $delivery->pettyCashVoucher || $delivery->checkVoucher)
         <div class="card shadow-sm mb-4">
             <div class="card-header fw-semibold">BIR / Tax Details</div>
             <div class="card-body">
@@ -154,6 +154,30 @@
                                 <a href="{{ route('purchase-vouchers.show', $delivery->purchaseVoucher) }}">{{ $delivery->purchaseVoucher->apv_no }}</a>
                             @else
                                 {{ $delivery->purchaseVoucher->apv_no }}
+                            @endif
+                        </div>
+                    </div>
+                    @endif
+                    @if($delivery->pettyCashVoucher)
+                    <div class="col-md-3">
+                        <div class="small text-muted">Petty Cash Voucher</div>
+                        <div>
+                            @if(auth()->user()?->isAdmin() || auth()->user()?->isBranchManager())
+                                <a href="{{ route('petty-cash-vouchers.show', $delivery->pettyCashVoucher) }}">PCV {{ $delivery->pettyCashVoucher->pcv_no }}</a>
+                            @else
+                                PCV {{ $delivery->pettyCashVoucher->pcv_no }}
+                            @endif
+                        </div>
+                    </div>
+                    @endif
+                    @if($delivery->checkVoucher)
+                    <div class="col-md-3">
+                        <div class="small text-muted">Check Voucher</div>
+                        <div>
+                            @if(auth()->user()?->isAdmin() || auth()->user()?->isBranchManager())
+                                <a href="{{ route('check-vouchers.show', $delivery->checkVoucher) }}">CV {{ $delivery->checkVoucher->cv_no }}</a>
+                            @else
+                                CV {{ $delivery->checkVoucher->cv_no }}
                             @endif
                         </div>
                     </div>
@@ -280,13 +304,10 @@
             @can('approve', $delivery)
             <div class="card shadow-sm mb-4">
                 <div class="card-header fw-semibold">Review This Delivery</div>
-                <div class="card-body d-flex justify-content-end gap-2 flex-wrap">
-                    <form method="POST" action="{{ route('deliveries.reject', $delivery) }}" id="reject-form" class="d-inline">
+                <div class="card-body">
+                    <form method="POST" action="{{ route('deliveries.reject', $delivery) }}" id="reject-form">
                         @csrf
                         <input type="hidden" name="rejection_remarks" id="rejectionRemarksInput">
-                        <button type="button" class="btn btn-outline-danger" id="rejectBtn">
-                            <i data-lucide="x-circle" class="me-1"></i> Reject
-                        </button>
                     </form>
                     <form method="POST" action="{{ route('deliveries.approve', $delivery) }}">
                         @csrf
@@ -294,9 +315,19 @@
                         <input type="hidden" name="items[{{ $index }}][delivery_item_id]" value="{{ $item->id }}">
                         <input type="hidden" name="items[{{ $index }}][allocated_to]" value="{{ $item->allocated_to ?? 'inventory' }}">
                         @endforeach
-                        <button type="submit" class="btn btn-success">
-                            <i data-lucide="check-circle" class="me-1"></i> Approve Delivery
-                        </button>
+                        @if($delivery->supplier_id && ! $delivery->source_branch_id)
+                            <div class="mb-3">
+                                @include('deliveries._voucher-fields', ['fieldId' => 'approve-voucher'])
+                            </div>
+                        @endif
+                        <div class="d-flex justify-content-end gap-2 flex-wrap">
+                            <button type="button" class="btn btn-outline-danger" id="rejectBtn">
+                                <i data-lucide="x-circle" class="me-1"></i> Reject
+                            </button>
+                            <button type="submit" class="btn btn-success">
+                                <i data-lucide="check-circle" class="me-1"></i> Approve Delivery
+                            </button>
+                        </div>
                     </form>
                 </div>
                 @error('rejection_remarks') <div class="alert alert-danger py-2 mx-3 mb-3">{{ $message }}</div> @enderror

@@ -67,6 +67,12 @@
                                     <i data-lucide="eye" class="me-1"></i> View
                                 </a>
                                 @can('approve', $delivery)
+                                @if($delivery->supplier_id && ! $delivery->source_branch_id)
+                                {{-- Supplier delivery: choose where it's encoded in Purchases (APV / PCV / CV) --}}
+                                <button type="button" class="btn btn-sm btn-success text-white" data-bs-toggle="modal" data-bs-target="#approveModal-{{ $delivery->id }}">
+                                    <i data-lucide="check" class="me-1"></i> Approve
+                                </button>
+                                @else
                                 <form method="POST" action="{{ route('deliveries.approve', $delivery) }}" class="d-inline">
                                     @csrf
                                     @foreach($delivery->items as $index => $item)
@@ -77,6 +83,7 @@
                                         <i data-lucide="check" class="me-1"></i> Approve
                                     </button>
                                 </form>
+                                @endif
                                 @endcan
                             </td>
                         </tr>
@@ -91,6 +98,38 @@
         </div>
         @endif
     </div>
+
+    {{-- Approve dialogs for supplier deliveries: choose APV / PCV / CV --}}
+    @foreach($deliveries as $delivery)
+        @can('approve', $delivery)
+        @if($delivery->supplier_id && ! $delivery->source_branch_id)
+        <div class="modal fade" id="approveModal-{{ $delivery->id }}" tabindex="-1" aria-labelledby="approveModalLabel-{{ $delivery->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <form method="POST" action="{{ route('deliveries.approve', $delivery) }}" class="modal-content">
+                    @csrf
+                    @foreach($delivery->items as $index => $item)
+                    <input type="hidden" name="items[{{ $index }}][delivery_item_id]" value="{{ $item->id }}">
+                    <input type="hidden" name="items[{{ $index }}][allocated_to]" value="{{ $item->allocated_to ?? 'inventory' }}">
+                    @endforeach
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="approveModalLabel-{{ $delivery->id }}">Approve {{ $delivery->reference_number }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        @include('deliveries._voucher-fields', ['fieldId' => 'pending-voucher-'.$delivery->id])
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary text-white" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success text-white">
+                            <i data-lucide="check-circle" class="me-1"></i> Approve Delivery
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        @endif
+        @endcan
+    @endforeach
     @endif
 </div>
 @endsection

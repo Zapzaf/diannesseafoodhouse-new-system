@@ -19,6 +19,7 @@ class Delivery extends Model
         'source_branch_id',
         'destination_branch_id',
         'status',
+        'voucher_type',
         'approved_by',
         'approved_at',
         'created_by',
@@ -110,5 +111,15 @@ class Delivery extends Model
     public function purchaseVoucher(): HasOne
     {
         return $this->hasOne(PurchaseVoucher::class);
+    }
+
+    public function pettyCashVoucher(): HasOne
+    {
+        return $this->hasOne(PettyCashVoucher::class);
+    }
+
+    public function checkVoucher(): HasOne
+    {
+        return $this->hasOne(CheckVoucher::class);
     }
 }
