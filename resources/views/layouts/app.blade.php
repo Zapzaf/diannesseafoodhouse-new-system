@@ -378,6 +378,52 @@
                     </li>
 
                     <!-- Production & Delivery Section -->
+                    @if($authUser && ($authUser->isAdmin() || $authUser->isBranchManager()))
+                    <!-- Website Section: content and submissions of the public website -->
+                    <div class="sidenav-menu-heading text-uppercase px-3 py-2 mt-2 small fw-bold text-white-50" style="font-size: 0.7rem; letter-spacing: 0.08em; opacity: 0.7;">Website</div>
+
+                    <li class="nav-item">
+                        <a class="nav-link collapsed {{ request()->routeIs('website.catering-*') ? 'active' : '' }}" href="#" data-bs-toggle="collapse"
+                           data-bs-target="#collapseWebsiteCatering" aria-expanded="{{ request()->routeIs('website.catering-*') ? 'true' : 'false' }}">
+                            <i data-lucide="utensils-crossed"></i>
+                            <span>Catering</span>
+                            <i data-lucide="chevron-down" class="ms-auto collapse-arrow" style="width: 14px; height: 14px;"></i>
+                        </a>
+                        <div class="collapse {{ request()->routeIs('website.catering-*') ? 'show' : '' }} ps-3" id="collapseWebsiteCatering">
+                           <ul class="nav flex-column mt-1 gap-1">
+                               <li class="nav-item">
+                                   <a class="nav-link py-1.5 px-3 {{ request()->routeIs('website.catering-packages.*') ? 'active' : '' }}" href="{{ route('website.catering-packages.index') }}">Packages &amp; Food Trays</a>
+                               </li>
+                               <li class="nav-item">
+                                   <a class="nav-link py-1.5 px-3 {{ request()->routeIs('website.catering-categories.*') ? 'active' : '' }}" href="{{ route('website.catering-categories.index') }}">Catering Categories</a>
+                               </li>
+                               <li class="nav-item">
+                                   <a class="nav-link py-1.5 px-3 {{ request()->routeIs('website.catering-inquiries.*') ? 'active' : '' }}" href="{{ route('website.catering-inquiries.index') }}">Catering Inquiries</a>
+                               </li>
+                           </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link collapsed {{ request()->routeIs('website.contact-*') ? 'active' : '' }}" href="#" data-bs-toggle="collapse"
+                           data-bs-target="#collapseWebsiteContact" aria-expanded="{{ request()->routeIs('website.contact-*') ? 'true' : 'false' }}">
+                            <i data-lucide="mail"></i>
+                            <span>Contact</span>
+                            <i data-lucide="chevron-down" class="ms-auto collapse-arrow" style="width: 14px; height: 14px;"></i>
+                        </a>
+                        <div class="collapse {{ request()->routeIs('website.contact-*') ? 'show' : '' }} ps-3" id="collapseWebsiteContact">
+                           <ul class="nav flex-column mt-1 gap-1">
+                               <li class="nav-item">
+                                   <a class="nav-link py-1.5 px-3 {{ request()->routeIs('website.contact-messages.*') ? 'active' : '' }}" href="{{ route('website.contact-messages.index') }}">Contact Messages</a>
+                               </li>
+                               <li class="nav-item">
+                                   <a class="nav-link py-1.5 px-3 {{ request()->routeIs('website.contact-details.*') ? 'active' : '' }}" href="{{ route('website.contact-details.edit') }}">Contact Details</a>
+                               </li>
+                           </ul>
+                        </div>
+                    </li>
+                    @endif
+
                     <div class="sidenav-menu-heading text-uppercase px-3 py-2 mt-2 small fw-bold text-white-50" style="font-size: 0.7rem; letter-spacing: 0.08em; opacity: 0.7;">Production &amp; Delivery</div>
                     
                     <!-- Production Reports -->

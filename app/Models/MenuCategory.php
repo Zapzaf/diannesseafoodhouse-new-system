@@ -8,7 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MenuCategory extends Model
 {
-    protected $fillable = ['name', 'branch_id', 'description'];
+    protected $fillable = ['name', 'branch_id', 'description', 'show_on_website'];
+
+    protected $casts = [
+        'show_on_website' => 'boolean',
+    ];
 
     public function branch(): BelongsTo
     {
