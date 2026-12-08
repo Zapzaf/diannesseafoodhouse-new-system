@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
 
 class Menu extends Model
 {
@@ -14,6 +15,28 @@ class Menu extends Model
         'selling_price' => 'decimal:2',
         'no_ingredients' => 'boolean',
     ];
+
+    /** Dish photos are uploaded to the CDN disk, in storage/menu/. */
+    public const IMAGE_DISK = 'cdn';
+
+    public const IMAGE_DIRECTORY = 'menu';
+
+    /**
+     * Public URL of the dish photo: the CDN URL that is stored for photos, or,
+     * for older uploads, a path on the public disk.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        if (! $this->image) {
+            return null;
+        }
+
+        if (Str::startsWith($this->image, ['http://', 'https://'])) {
+            return $this->image;
+        }
+
+        return asset('storage/'.ltrim($this->image, '/'));
+    }
 
     public function branch(): BelongsTo
     {
