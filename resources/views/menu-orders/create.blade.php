@@ -9,7 +9,7 @@
         'name'      => $m->name,
         'price'     => number_format((float) $m->selling_price, 2, '.', ''),
         'branch_id' => (int) $m->branch_id,
-        'image'     => $m->image ? asset('storage/' . $m->image) : '',
+        'image'     => $m->image_url ?? '',
         'has_recipe' => $m->items->isNotEmpty(),
         'ingredients' => $m->items->map(fn($item) => [
             'id' => $item->id,
@@ -158,7 +158,7 @@
                                         <td class="text-center">
                                             <div style="width:50px;height:50px;margin:0 auto;display:flex;align-items:center;justify-content:center;">
                                                 @if($selMenu && $selMenu->image)
-                                                <img src="{{ asset('storage/' . $selMenu->image) }}" style="max-width:50px;max-height:50px;border-radius:4px;">
+                                                <img src="{{ $selMenu->image_url }}" style="max-width:50px;max-height:50px;border-radius:4px;">
                                                 @else
                                                 <span class="text-muted" style="font-size:10px;">No img</span>
                                                 @endif

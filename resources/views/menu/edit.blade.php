@@ -89,7 +89,7 @@
                                 <div class="d-flex align-items-center justify-content-center mb-3 rounded-3 overflow-hidden mx-auto"
                                      style="aspect-ratio: 4 / 3; max-width: 320px; background: rgba(var(--primary-color-rgb), 0.06);">
                                     <img id="imagePreviewImg"
-                                         src="{{ $menu->image ? asset('storage/' . $menu->image) : '' }}"
+                                         src="{{ $menu->image_url ?? '' }}"
                                          alt="Menu image preview"
                                          class="{{ $menu->image ? '' : 'd-none' }}"
                                          style="width: 100%; height: 100%; object-fit: cover;">
@@ -433,7 +433,7 @@ document.getElementById('imageInput').addEventListener('change', function(e) {
         reader.readAsDataURL(file);
     } else {
         if (hasCurrent) {
-            img.src = @json($menu->image ? asset('storage/' . $menu->image) : '');
+            img.src = @json($menu->image_url ?? '');
             status.textContent = 'Current image';
         } else {
             img.classList.add('d-none');

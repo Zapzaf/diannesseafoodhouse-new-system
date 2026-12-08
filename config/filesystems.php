@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        // CDN site (cdn.diannesseafoodhouse.com): dish photos are uploaded to storage/menu/.
+        'cdn' => [
+            'driver' => 'local',
+            'root' => env('CDN_STORAGE_ROOT', 'C:/inetpub/vhosts/diannesseafoodhouse.com/cdn.diannesseafoodhouse.com/storage'),
+            'url' => rtrim((string) env('CDN_STORAGE_URL', 'https://cdn.diannesseafoodhouse.com/storage'), '/'),
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

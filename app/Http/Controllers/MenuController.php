@@ -10,8 +10,10 @@ use App\Models\MenuCategory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -166,7 +168,7 @@ class MenuController extends Controller
         $imagePath = null;
         try {
             if ($request->hasFile('image')) {
-                $imagePath = $request->file('image')->store('menus', 'public');
+                $imagePath = $this->storeMenuImage($request->file('image'));
             }
 
             DB::transaction(function () use ($data, $menuCategory, $primaryCategoryId, $imagePath, $user, $ingredientItems, $ingredients, $noIngredients): void {
@@ -186,14 +188,49 @@ class MenuController extends Controller
                 $this->syncIngredients($menu, $ingredients, $ingredientItems);
             });
         } catch (\Throwable $e) {
-            if ($imagePath && Storage::disk('public')->exists($imagePath)) {
-                Storage::disk('public')->delete($imagePath);
-            }
+            $this->deleteMenuImage($imagePath);
 
             throw $e;
         }
 
         return redirect()->route('menus.index')->with('success', 'Menu item created successfully.');
+    }
+
+    /**
+     * Save an uploaded dish photo on the CDN (storage/menu/...) and return its public URL.
+     */
+    private function storeMenuImage(UploadedFile $file): string
+    {
+        $path = $file->store(Menu::IMAGE_DIRECTORY, Menu::IMAGE_DISK);
+
+        return Storage::disk(Menu::IMAGE_DISK)->url($path);
+    }
+
+    /**
+     * Delete a dish photo (a CDN URL or an older upload on the public disk), unless
+     * another dish still uses it: CDN photos can be shared by both branches.
+     */
+    private function deleteMenuImage(?string $image): void
+    {
+        if (! $image || Menu::where('image', $image)->exists()) {
+            return;
+        }
+
+        $cdnUrl = rtrim((string) config('filesystems.disks.'.Menu::IMAGE_DISK.'.url'), '/').'/';
+
+        if (Str::startsWith($image, $cdnUrl)) {
+            $disk = Storage::disk(Menu::IMAGE_DISK);
+            $path = rawurldecode(Str::after($image, $cdnUrl));
+        } elseif (! Str::startsWith($image, ['http://', 'https://'])) {
+            $disk = Storage::disk('public');
+            $path = $image;
+        } else {
+            return;
+        }
+
+        if ($disk->exists($path)) {
+            $disk->delete($path);
+        }
     }
 
     public function show(Menu $menu): View
@@ -286,7 +323,7 @@ class MenuController extends Controller
         $newImagePath = null;
         $oldImagePath = $menu->image;
         if ($request->hasFile('image')) {
-            $newImagePath = $request->file('image')->store('menus', 'public');
+            $newImagePath = $this->storeMenuImage($request->file('image'));
             $updateData['image'] = $newImagePath;
         }
 
@@ -296,15 +333,13 @@ class MenuController extends Controller
                 $this->syncIngredients($menu, $ingredients, $ingredientItems);
             });
         } catch (\Throwable $e) {
-            if ($newImagePath && Storage::disk('public')->exists($newImagePath)) {
-                Storage::disk('public')->delete($newImagePath);
-            }
+            $this->deleteMenuImage($newImagePath);
 
             throw $e;
         }
 
-        if ($newImagePath && $oldImagePath && Storage::disk('public')->exists($oldImagePath)) {
-            Storage::disk('public')->delete($oldImagePath);
+        if ($newImagePath) {
+            $this->deleteMenuImage($oldImagePath);
         }
 
         $returnUrl = $this->safeMenusReturnUrl($data['return_to'] ?? null) ?? route('menus.index');

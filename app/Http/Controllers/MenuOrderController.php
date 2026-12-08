@@ -307,7 +307,7 @@ class MenuOrderController extends Controller
                 'name' => $menu->name,
                 'price' => (float) $menu->selling_price,
                 'branch_id' => $menu->branch_id,
-                'image_url' => $menu->image ? asset('storage/'.$menu->image) : null,
+                'image_url' => $menu->image_url,
                 'has_recipe' => $menu->items->isNotEmpty(),
             ]);
 
