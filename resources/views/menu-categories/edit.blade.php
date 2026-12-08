@@ -32,6 +32,14 @@
                             <textarea name="description" rows="3" class="form-control @error('description') is-invalid @enderror">{{ old('description', $menuCategory->description) }}</textarea>
                             @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
+                        <div class="col-md-12 mb-3">
+                            <input type="hidden" name="show_on_website" value="0">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="show_on_website" name="show_on_website" value="1" @checked(old('show_on_website', $menuCategory->show_on_website))>
+                                <label class="form-check-label fw-bold" for="show_on_website">Show on website menu</label>
+                            </div>
+                            <div class="form-text">Turn off for internal categories (e.g. storage/production) that guests should not see.</div>
+                        </div>
                     </div>
                     <div class="d-flex justify-content-end gap-2">
                         <a href="{{ route('menu-categories.index') }}" class="btn btn-secondary text-light">Cancel</a>

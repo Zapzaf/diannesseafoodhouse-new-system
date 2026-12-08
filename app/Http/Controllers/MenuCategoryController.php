@@ -90,6 +90,8 @@ class MenuCategoryController extends Controller
             return back()->withErrors(['name' => 'A category with this name already exists in the selected branch.'])->withInput();
         }
 
+        $data['show_on_website'] = $request->boolean('show_on_website', true);
+
         MenuCategory::create($data);
 
         return redirect()->route('menu-categories.index')->with('success', 'Menu category created successfully.');
@@ -118,6 +120,8 @@ class MenuCategoryController extends Controller
         if ($exists) {
             return back()->withErrors(['name' => 'A category with this name already exists in this branch.'])->withInput();
         }
+
+        $data['show_on_website'] = $request->boolean('show_on_website', true);
 
         $menuCategory->update($data);
 

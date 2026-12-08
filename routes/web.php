@@ -6,6 +6,11 @@ use App\Http\Controllers\BankAccountController;
 use App\Http\Controllers\BranchMailSettingController;
 use App\Http\Controllers\BranchManagementController;
 use App\Http\Controllers\CashShiftController;
+use App\Http\Controllers\CateringCategoryController;
+use App\Http\Controllers\CateringInquiryController;
+use App\Http\Controllers\CateringPackageController;
+use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\WebsiteContactController;
 use App\Http\Controllers\CategoryManagementController;
 use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\ChartOfAccountController;
@@ -314,6 +319,29 @@ Route::middleware('auth')->group(function (): void {
 		Route::get('/{branch}/mail-settings', [BranchMailSettingController::class, 'edit'])->name('mail-settings.edit');
 		Route::post('/{branch}/mail-settings', [BranchMailSettingController::class, 'update'])->name('mail-settings.update');
 		Route::post('/{branch}/mail-settings/test', [BranchMailSettingController::class, 'test'])->name('mail-settings.test');
+	});
+
+	// Public website content: catering offers, inquiries, contact messages and contact details
+	Route::prefix('website')->name('website.')->middleware('role:admin,branch_manager')->group(function (): void {
+		Route::get('/catering-categories/data', [CateringCategoryController::class, 'data'])->name('catering-categories.data');
+		Route::resource('catering-categories', CateringCategoryController::class)->except('show')
+			->parameters(['catering-categories' => 'cateringCategory']);
+
+		Route::get('/catering-packages/data', [CateringPackageController::class, 'data'])->name('catering-packages.data');
+		Route::resource('catering-packages', CateringPackageController::class)->except('show')
+			->parameters(['catering-packages' => 'cateringPackage']);
+
+		Route::get('/catering-inquiries/data', [CateringInquiryController::class, 'data'])->name('catering-inquiries.data');
+		Route::resource('catering-inquiries', CateringInquiryController::class)->only(['index', 'show', 'update', 'destroy'])
+			->parameters(['catering-inquiries' => 'cateringInquiry']);
+
+		Route::get('/contact-messages/data', [ContactMessageController::class, 'data'])->name('contact-messages.data');
+		Route::resource('contact-messages', ContactMessageController::class)->only(['index', 'show', 'destroy'])
+			->parameters(['contact-messages' => 'contactMessage']);
+		Route::patch('/contact-messages/{contactMessage}/unread', [ContactMessageController::class, 'markUnread'])->name('contact-messages.unread');
+
+		Route::get('/contact-details', [WebsiteContactController::class, 'edit'])->name('contact-details.edit');
+		Route::put('/contact-details', [WebsiteContactController::class, 'update'])->name('contact-details.update');
 	});
 
 	// Reports routes (from nav)

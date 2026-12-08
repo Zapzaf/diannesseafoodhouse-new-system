@@ -24,10 +24,11 @@
                                 <th>Name</th>
                                 <th>Branch</th>
                                 <th>Menus</th>
+                                <th>Website</th>
                                 <th class="table-actions-head">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="tableBody"><tr><td colspan="5" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr></tbody>
+                        <tbody id="tableBody"><tr><td colspan="6" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -57,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
         defaultSort: 'name',
         defaultDirection: 'asc',
         emptyMessage: 'No menu categories found.',
-        colspan: 5,
+        colspan: 6,
         renderRow: function(cat, ctx) {
             return `
                 <tr>
@@ -65,6 +66,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <td class="fw-semibold">${ctx.escapeHtml(cat.name)}</td>
                     <td>${ctx.escapeHtml(cat.branch ? cat.branch.name : '\u2014')}</td>
                     <td>${cat.menus_count || 0}</td>
+                    <td>${cat.show_on_website ? '<span class="badge bg-success">Shown</span>' : '<span class="badge bg-secondary">Hidden</span>'}</td>
                     <td class="table-actions-cell text-nowrap">
                         <a href="{{ url('/menu-categories') }}/${cat.id}/edit" class="btn btn-sm btn-primary text-white" title="Edit"><i data-lucide="edit"></i></a>
                         <form action="{{ url('/menu-categories') }}/${cat.id}" method="POST" class="d-inline" onsubmit="return confirm('Delete this category?')">
