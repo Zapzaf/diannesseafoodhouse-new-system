@@ -91,7 +91,7 @@
                                 <th class="table-actions-head">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="tableBody"><tr><td colspan="11" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr></tbody>
+                        <tbody id="tableBody"><x-skeleton.table-rows :columns="11" /></tbody>
                     </table>
                 </div>
             </div>
@@ -480,7 +480,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <script src="{{ asset('js/custom-table.js') }}"></script>
-<script src="{{ asset('js/index-table-bridge.js') }}"></script>
+<script src="{{ asset('js/index-table-bridge.js') }}?v={{ filemtime(public_path('js/index-table-bridge.js')) }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';

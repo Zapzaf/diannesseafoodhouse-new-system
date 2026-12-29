@@ -286,7 +286,7 @@
                             <th>Received By</th>
                         </tr>
                     </thead>
-                    <tbody id="tableBody"><tr><td colspan="12" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr></tbody>
+                    <tbody id="tableBody"><x-skeleton.table-rows :columns="12" /></tbody>
                 </table>
             </div>
         </div>
@@ -333,7 +333,7 @@
 @endpush
 
 @push('scripts')
-<script src="{{ asset('js/index-table-bridge.js') }}"></script>
+<script src="{{ asset('js/index-table-bridge.js') }}?v={{ filemtime(public_path('js/index-table-bridge.js')) }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     IndexTableBridge.init({

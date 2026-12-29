@@ -19,12 +19,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="text-center py-5" id="modalMenuGridSpinner">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Loading menu items...</span>
-                    </div>
-                    <div class="text-muted small mt-2">Loading menu items...</div>
-                </div>
+                @include('menu-orders.partials.menu-grid-skeleton')
                 <div class="p-3 p-md-4 menu-order-modal-grid d-none" id="modalMenuGrid"></div>
                 <div class="px-3 pb-3">
                     <div id="modalError" class="alert alert-danger d-none mb-0">

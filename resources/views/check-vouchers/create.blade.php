@@ -136,7 +136,7 @@
                                 <h6 class="fw-bold text-primary">Petty Cash Vouchers to Replenish</h6>
                                 <p class="small text-muted">Select the un-replenished PCVs this check will reimburse. The CV amount must equal their combined sub-total.</p>
                                 <div id="pcvChecklist" class="border rounded p-2 mb-3" style="max-height: 260px; overflow-y: auto;">
-                                    <div class="text-muted small">Loading petty cash vouchers…</div>
+                                    <x-skeleton.lines />
                                 </div>
                             </div>
 
@@ -581,6 +581,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function searchApvs(term) {
+        apvResults.innerHTML = window.Skeleton.lines();
         fetch(unpaidApvsUrl + '?search=' + encodeURIComponent(term), { headers: { Accept: 'application/json' } })
             .then(res => res.json())
             .then(renderApvResults)
@@ -630,6 +631,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function searchServices(term) {
+        serviceResults.innerHTML = window.Skeleton.lines();
         fetch(unpaidServicesUrl + '?search=' + encodeURIComponent(term), { headers: { Accept: 'application/json' } })
             .then(res => res.json())
             .then(renderServiceResults)

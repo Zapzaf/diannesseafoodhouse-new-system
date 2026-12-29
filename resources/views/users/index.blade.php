@@ -40,13 +40,7 @@
                         </tr>
                     </thead>
                     <tbody id="tableBody">
-                        <tr>
-                            <td colspan="7" class="text-center py-4">
-                                <div class="spinner-border text-primary" role="status">
-                                    <span class="visually-hidden">Loading...</span>
-                                </div>
-                            </td>
-                        </tr>
+                        <x-skeleton.table-rows :columns="7" />
                     </tbody>
                 </table>
             </div>
@@ -95,12 +89,24 @@ document.addEventListener('DOMContentLoaded', function() {
             direction: sortDirection
         });
 
+        const tbody = document.getElementById('tableBody');
+        window.Skeleton.tableLoading(tbody);
+
         fetch(`{{ route('users.data') }}?${params}`)
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            })
             .then(data => {
+                window.Skeleton.tableDone(tbody);
                 renderTable(data.data || []);
                 renderPagination(data);
                 updateInfo(data);
+            })
+            .catch(error => {
+                window.Skeleton.tableDone(tbody);
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Could not load the users. Please refresh the page to try again.</td></tr>';
+                throw error;
             });
     }
 

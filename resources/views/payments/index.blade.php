@@ -30,7 +30,7 @@
                             <th class="table-actions-head">Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="tableBody"><tr><td colspan="9" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr></tbody>
+                    <tbody id="tableBody"><x-skeleton.table-rows :columns="10" /></tbody>
                 </table>
             </div>
         </div>
@@ -46,7 +46,7 @@
 
 @push('scripts')
 <script src="{{ asset('js/custom-table.js') }}"></script>
-<script src="{{ asset('js/index-table-bridge.js') }}"></script>
+<script src="{{ asset('js/index-table-bridge.js') }}?v={{ filemtime(public_path('js/index-table-bridge.js')) }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     IndexTableBridge.init({
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
         defaultSort: 'payment_date',
         defaultDirection: 'desc',
         emptyMessage: 'No payments found.',
-        colspan: 9,
+        colspan: 10,
         renderRow: function(payment, ctx) {
             const typeLabel = payment.transaction_type === 'menu_order' ? 'Menu Order' : 'Check-in';
             const detailAction = payment.detail_url

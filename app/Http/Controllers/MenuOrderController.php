@@ -17,6 +17,7 @@ use App\Models\MenuOrderPayment;
 use App\Models\ZReading;
 use App\Services\DiscountCampaignService;
 use App\Services\InventoryService;
+use App\Services\MenuPhotoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,6 +30,7 @@ class MenuOrderController extends Controller
     public function __construct(
         private readonly InventoryService $inventoryService,
         private readonly DiscountCampaignService $discountCampaignService,
+        private readonly MenuPhotoService $menuPhotoService,
     ) {}
 
     private function branchScope()
@@ -163,7 +165,11 @@ class MenuOrderController extends Controller
             ->orderBy('table_number')
             ->get();
 
-        return view('menu-orders.create', compact('branches', 'menus', 'selectedBranchId', 'tables', 'user'));
+        $menuPhotoUrls = $menus->mapWithKeys(fn (Menu $menu): array => [
+            $menu->id => $this->menuPhotoService->thumbnailUrl($menu),
+        ]);
+
+        return view('menu-orders.create', compact('branches', 'menus', 'menuPhotoUrls', 'selectedBranchId', 'tables', 'user'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -287,8 +293,8 @@ class MenuOrderController extends Controller
      * image) into the page on every visit — that eager load, for every menu
      * item and its picture, was the reported lag when opening the modal.
      * Optionally scoped to one branch (Show/Edit, which are pinned to a
-     * single order's branch); omitted for Create, which preloads every
-     * branch once since the branch selector can change without a reload.
+     * single order's branch). Create doesn't call this: its page already
+     * carries every dish for the stock checks.
      */
     public function menusData(Request $request): JsonResponse
     {
@@ -298,7 +304,7 @@ class MenuOrderController extends Controller
             $this->authorizeBranch((int) $branchId);
         }
 
-        $menus = Menu::with('items')
+        $menus = Menu::withExists('items')
             ->when($branchId, fn ($q, $id) => $q->where('branch_id', $id))
             ->orderBy('name')
             ->get()
@@ -307,8 +313,8 @@ class MenuOrderController extends Controller
                 'name' => $menu->name,
                 'price' => (float) $menu->selling_price,
                 'branch_id' => $menu->branch_id,
-                'image_url' => $menu->image_url,
-                'has_recipe' => $menu->items->isNotEmpty(),
+                'image_url' => $this->menuPhotoService->thumbnailUrl($menu),
+                'has_recipe' => (bool) $menu->items_exists,
             ]);
 
         return response()->json($menus);

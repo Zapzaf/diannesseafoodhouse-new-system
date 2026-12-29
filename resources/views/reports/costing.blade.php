@@ -120,7 +120,7 @@
                             <th class="text-end">Action</th>
                         </tr>
                     </thead>
-                    <tbody id="tableBody"><tr><td colspan="10" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr></tbody>
+                    <tbody id="tableBody"><x-skeleton.table-rows :columns="10" /></tbody>
                 </table>
             </div>
         </div>
@@ -152,7 +152,7 @@
                             <th class="text-end">Action</th>
                         </tr>
                     </thead>
-                    <tbody id="itemsTableBody"><tr><td colspan="5" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr></tbody>
+                    <tbody id="itemsTableBody"><x-skeleton.table-rows :columns="5" /></tbody>
                 </table>
             </div>
         </div>
@@ -167,7 +167,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/index-table-bridge.js') }}"></script>
+<script src="{{ asset('js/index-table-bridge.js') }}?v={{ filemtime(public_path('js/index-table-bridge.js')) }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     IndexTableBridge.init({

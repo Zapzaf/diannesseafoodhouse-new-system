@@ -549,7 +549,7 @@
 
 @push('scripts')
 @if($canModifyItems)
-<script src="{{ asset('js/menu-order-item-picker.js') }}"></script>
+<script src="{{ asset('js/menu-order-item-picker.js') }}?v={{ filemtime(public_path('js/menu-order-item-picker.js')) }}"></script>
 @endif
 @if($canRecordPayment)
 <script>

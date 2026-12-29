@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\Menu;
 use App\Models\MenuCategory;
+use App\Services\MenuPhotoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,8 @@ use Illuminate\View\View;
 
 class MenuController extends Controller
 {
+    public function __construct(private readonly MenuPhotoService $menuPhotoService) {}
+
     private function branchScope()
     {
         $user = auth()->user();
@@ -202,8 +205,16 @@ class MenuController extends Controller
     private function storeMenuImage(UploadedFile $file): string
     {
         $path = $file->store(Menu::IMAGE_DIRECTORY, Menu::IMAGE_DISK);
+        $image = Storage::disk(Menu::IMAGE_DISK)->url($path);
 
-        return Storage::disk(Menu::IMAGE_DISK)->url($path);
+        try {
+            $this->menuPhotoService->createThumbnail($image);
+        } catch (\Throwable $e) {
+            // The order screens fall back to the full photo, so keep the upload.
+            report($e);
+        }
+
+        return $image;
     }
 
     /**
@@ -216,20 +227,17 @@ class MenuController extends Controller
             return;
         }
 
-        $cdnUrl = rtrim((string) config('filesystems.disks.'.Menu::IMAGE_DISK.'.url'), '/').'/';
+        $location = $this->menuPhotoService->locate($image);
 
-        if (Str::startsWith($image, $cdnUrl)) {
-            $disk = Storage::disk(Menu::IMAGE_DISK);
-            $path = rawurldecode(Str::after($image, $cdnUrl));
-        } elseif (! Str::startsWith($image, ['http://', 'https://'])) {
-            $disk = Storage::disk('public');
-            $path = $image;
-        } else {
+        if ($location === null) {
             return;
         }
 
-        if ($disk->exists($path)) {
-            $disk->delete($path);
+        [$disk, $path] = $location;
+        $this->menuPhotoService->deleteThumbnail($image);
+
+        if (Storage::disk($disk)->exists($path)) {
+            Storage::disk($disk)->delete($path);
         }
     }
 

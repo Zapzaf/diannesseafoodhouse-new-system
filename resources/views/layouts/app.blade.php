@@ -37,7 +37,7 @@
         <link href="{{ asset('css/styles-old.css') }}?v={{ filemtime(public_path('css/styles-old.css')) }}" rel="stylesheet" />
         <!-- Favicon and Icons -->
         <link rel="icon" type="image/x-icon" href="{{ asset('assets/icons/favicon.ico') }}" />
-        <script data-search-pseudo-elements defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/js/all.min.js" crossorigin="anonymous"></script>
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/js/all.min.js" crossorigin="anonymous"></script>
         <script src="https://unpkg.com/lucide@latest"></script>
         <script>
             window.__isRefreshingLucideIcons = false;
@@ -817,6 +817,7 @@
                 <main class="flex-grow-1 p-4">
                     @yield('content')
                 </main>
+                <x-skeleton.page />
 
                 <!-- Footer -->
                 <footer class="app-footer py-3 px-4 border-top bg-body" style="border-color: var(--border-color) !important;">
@@ -832,6 +833,7 @@
 
         <!-- Scripts -->
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        <script src="{{ asset('js/skeleton.js') }}?v={{ filemtime(public_path('js/skeleton.js')) }}"></script>
         <script src="{{ asset('js/scripts.js') }}?v={{ filemtime(public_path('js/scripts.js')) }}"></script>
         <script>
             document.addEventListener('DOMContentLoaded', () => {
@@ -904,14 +906,27 @@
                     if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
                     if (link.origin !== window.location.origin) return;
                     startNavProgress();
+                    window.Skeleton.showPage(link.href);
                 });
                 document.addEventListener('submit', (event) => {
-                    if (!event.defaultPrevented) startNavProgress();
+                    if (event.defaultPrevented) return;
+                    startNavProgress();
+                    // Filters and searches open another page. Saves keep the form
+                    // in view, with its own "Saving..." button.
+                    const form = event.target;
+                    const button = event.submitter;
+                    const method = button?.getAttribute('formmethod') || form.getAttribute('method') || 'get';
+                    const opensHere = (button?.getAttribute('formtarget') || form.getAttribute('target') || '_self') === '_self';
+                    if (method.toLowerCase() === 'get' && opensHere) {
+                        window.Skeleton.showPage(button?.getAttribute('formaction') || form.getAttribute('action') || window.location.href);
+                    }
                 });
                 window.addEventListener('pageshow', (event) => {
                     // Bar reappearing on a bfcache restore (browser Back) would be
                     // stuck mid-animation forever since no new load follows it.
-                    if (event.persisted && navProgressBar) navProgressBar.classList.remove('is-active');
+                    if (!event.persisted) return;
+                    if (navProgressBar) navProgressBar.classList.remove('is-active');
+                    window.Skeleton.hidePage();
                 });
 
                 // Theme Toggler logic
@@ -962,6 +977,10 @@
                         }
                         
                         debounceTimer = setTimeout(() => {
+                            if (!suggestionsContainer.children.length) {
+                                suggestionsContainer.innerHTML = window.Skeleton.lines();
+                                suggestionsContainer.classList.add('show');
+                            }
                             fetch(`/global-search-suggestions?q=${encodeURIComponent(query)}`)
                                 .then(response => response.json())
                                 .then(data => {
@@ -1019,7 +1038,11 @@
                                         lucide.createIcons();
                                     }
                                 })
-                                .catch(err => console.error('Error fetching suggestions:', err));
+                                .catch(err => {
+                                    suggestionsContainer.classList.remove('show');
+                                    suggestionsContainer.innerHTML = '';
+                                    console.error('Error fetching suggestions:', err);
+                                });
                         }, 250);
                     });
                     

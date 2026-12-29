@@ -2363,6 +2363,107 @@ body {
     display: block;
 }
 
+/* Skeleton screens: shimmering placeholders while content loads */
+.skeleton,
+.ajax-table-loading tbody td::after {
+    background: linear-gradient(90deg, var(--border-color) 25%, var(--bg-table-header) 50%, var(--border-color) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+.skeleton img {
+    opacity: 0;
+}
+
+.skeleton-card {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: var(--bg-card);
+}
+
+.skeleton-photo {
+    aspect-ratio: 1 / 1;
+}
+
+.skeleton-line {
+    height: 14px;
+    margin-bottom: 0.75rem;
+    border-radius: 4px;
+}
+
+.skeleton-row .skeleton-line {
+    margin: 0.35rem 0;
+}
+
+.skeleton-row td:nth-child(even) .skeleton-line {
+    width: 70%;
+}
+
+.skeleton-lines {
+    padding: 0.5rem;
+}
+
+.skeleton-lines .skeleton-line:last-child {
+    width: 65%;
+    margin-bottom: 0;
+}
+
+.skeleton-control {
+    height: 31px;
+    border-radius: 6px;
+}
+
+.skeleton-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 6px;
+}
+
+.skeleton-title {
+    width: 40%;
+    height: 34px;
+    border-radius: 6px;
+}
+
+.menu-skeleton-grid {
+    overflow: hidden;
+}
+
+/* Laid over the content area while the next page loads; stays below the header and sidebar */
+.page-skeleton {
+    position: fixed;
+    bottom: 0;
+    z-index: 900;
+    padding: 1.5rem;
+    overflow: hidden;
+    background-color: var(--bs-body-bg);
+}
+
+.page-skeleton-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.page-skeleton-heading .skeleton-control {
+    width: 110px;
+}
+
+@keyframes skeleton-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton,
+    .ajax-table-loading tbody td::after {
+        animation: none;
+    }
+}
+
 .menu-modal-card .hover-overlay {
     background-color: rgba(var(--primary-color-rgb), 0.1);
     transition: opacity 0.18s ease;
@@ -4547,36 +4648,28 @@ th.table-sortable {
     pointer-events: none;
 }
 
-[data-ajax-table-container="1"].ajax-table-loading::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-    border-radius: inherit;
-    background: rgba(255, 255, 255, 0.58);
-    backdrop-filter: blur(1px);
+/* Rows keep their size and turn into skeleton lines while the table refreshes */
+.ajax-table-loading tbody td {
+    color: transparent !important;
 }
 
-[data-ajax-table-container="1"].ajax-table-loading::before {
+.ajax-table-loading tbody td:not(.table-actions-cell) {
+    position: relative;
+}
+
+.ajax-table-loading tbody td > * {
+    visibility: hidden;
+}
+
+.ajax-table-loading tbody td::after {
     content: "";
     position: absolute;
     top: 50%;
-    left: 50%;
-    z-index: 21;
-    width: 2rem;
-    height: 2rem;
-    margin-top: -1rem;
-    margin-left: -1rem;
-    border: 3px solid rgba(var(--primary-color-rgb), 0.2);
-    border-top-color: var(--primary-color);
-    border-radius: 50%;
-    animation: ajax-table-spin 0.72s linear infinite;
-}
-
-@keyframes ajax-table-spin {
-    to {
-        transform: rotate(360deg);
-    }
+    left: 0.75rem;
+    right: 25%;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 4px;
 }
 
 .page-jump-item .page-jump-wrap {

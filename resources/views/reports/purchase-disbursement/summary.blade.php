@@ -144,7 +144,7 @@
                                 <th class="text-end">Amount</th>
                             </tr>
                         </thead>
-                        <tbody id="{{ $tableId }}Body"><tr><td colspan="{{ $colCount }}" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr></tbody>
+                        <tbody id="{{ $tableId }}Body"><x-skeleton.table-rows :columns="$colCount" /></tbody>
                     </table>
                 </div>
             </div>
@@ -160,7 +160,7 @@
 
 @push('scripts')
 <script src="{{ asset('js/reports-init.js') }}"></script>
-<script src="{{ asset('js/index-table-bridge.js') }}"></script>
+<script src="{{ asset('js/index-table-bridge.js') }}?v={{ filemtime(public_path('js/index-table-bridge.js')) }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     ReportUtils.initPeriodFilter('#summaryFilterForm');

@@ -9,7 +9,7 @@
         'name'      => $m->name,
         'price'     => number_format((float) $m->selling_price, 2, '.', ''),
         'branch_id' => (int) $m->branch_id,
-        'image'     => $m->image_url ?? '',
+        'image_url' => $menuPhotoUrls[$m->id] ?? '',
         'has_recipe' => $m->items->isNotEmpty(),
         'ingredients' => $m->items->map(fn($item) => [
             'id' => $item->id,
@@ -158,7 +158,7 @@
                                         <td class="text-center">
                                             <div style="width:50px;height:50px;margin:0 auto;display:flex;align-items:center;justify-content:center;">
                                                 @if($selMenu && $selMenu->image)
-                                                <img src="{{ $selMenu->image_url }}" style="max-width:50px;max-height:50px;border-radius:4px;">
+                                                <img src="{{ $menuPhotoUrls[$selMenu->id] }}" style="max-width:50px;max-height:50px;border-radius:4px;">
                                                 @else
                                                 <span class="text-muted" style="font-size:10px;">No img</span>
                                                 @endif
@@ -397,12 +397,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="text-center py-5" id="modalMenuGridSpinner">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Loading menu items...</span>
-                    </div>
-                    <div class="text-muted small mt-2">Loading menu items...</div>
-                </div>
+                @include('menu-orders.partials.menu-grid-skeleton')
                 <div class="p-3 p-md-4 menu-order-modal-grid d-none" id="modalMenuGrid"></div>
                 <div class="px-3 pb-3">
                     <div id="modalError" class="alert alert-danger d-none mb-0">
@@ -422,7 +417,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/menu-order-item-picker.js') }}"></script>
+<script src="{{ asset('js/menu-order-item-picker.js') }}?v={{ filemtime(public_path('js/menu-order-item-picker.js')) }}"></script>
 <script>
 (function () {
     var branchSelect = document.getElementById('branchId');
@@ -1176,10 +1171,6 @@
     var modalGridSpinner = document.getElementById('modalMenuGridSpinner');
     var modalError = document.getElementById('modalError');
     var addSelectedItemsBtn = document.getElementById('addSelectedItemsBtn');
-    // Unfiltered (all branches) — the branch selector on this page can
-    // change without a reload, and filterModalByBranch() below already
-    // hides cards that don't match the currently selected branch.
-    var menusDataUrl = @json(route('menu-orders.menus-data'));
 
     syncDiscountControls();
     buildDiscountRows();
@@ -1250,7 +1241,9 @@
             MenuOrderItemPicker.load({
                 grid: modalGrid,
                 spinner: modalGridSpinner,
-                url: menusDataUrl,
+                // Already in the page (all branches), so nothing to download;
+                // filterModalByBranch() hides the other branches' cards.
+                menus: masterMenuOptions,
                 onDone: function () {
                     filterModalByBranch();
                     // Fast reset: only update cards with active quantities

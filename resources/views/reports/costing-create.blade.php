@@ -294,6 +294,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function search(query) {
+            dropdown.innerHTML = window.Skeleton.lines();
+            dropdown.classList.add('show');
             fetchOptions({ q: query }).then(renderOptions).catch(function (error) {
                 if (error.name !== 'AbortError') {
                     dropdown.innerHTML = '<div class="combobox-empty">Search failed — please try again.</div>';

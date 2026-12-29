@@ -278,11 +278,15 @@ window.IndexTableBridge = (function () {
             activeAbortController = new AbortController();
             const thisRequestController = activeAbortController;
 
+            window.Skeleton.tableLoading(tbody);
+
             fetch(config.dataUrl + '?' + params.toString(), { signal: thisRequestController.signal })
                 .then(function (response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
                     return response.json();
                 })
                 .then(function (data) {
+                    window.Skeleton.tableDone(tbody);
                     const records = Array.isArray(data.data) ? data.data : [];
 
                     if (records.length === 0) {
@@ -327,6 +331,8 @@ window.IndexTableBridge = (function () {
                     // A superseded request was aborted on purpose — ignore it,
                     // the request that replaced it will render instead.
                     if (error && error.name === 'AbortError') return;
+                    window.Skeleton.tableDone(tbody);
+                    tbody.innerHTML = '<tr><td colspan="' + config.colspan + '" class="text-center text-danger py-4">Could not load the records. Please refresh the page to try again.</td></tr>';
                     throw error;
                 });
         }

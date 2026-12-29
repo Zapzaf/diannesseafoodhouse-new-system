@@ -46,7 +46,7 @@
                                 <th class="table-actions-head text-end">Action</th>
                             </tr>
                         </thead>
-                        <tbody id="tableBody"><tr><td colspan="{{ auth()->user()?->isAdmin() ? 8 : 7 }}" class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr></tbody>
+                        <tbody id="tableBody"><x-skeleton.table-rows :columns="auth()->user()?->isAdmin() ? 8 : 7" /></tbody>
                     </table>
                 </div>
             </div>
@@ -62,7 +62,7 @@
 
 @push('scripts')
 <script src="{{ asset('js/custom-table.js') }}"></script>
-<script src="{{ asset('js/index-table-bridge.js') }}"></script>
+<script src="{{ asset('js/index-table-bridge.js') }}?v={{ filemtime(public_path('js/index-table-bridge.js')) }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
