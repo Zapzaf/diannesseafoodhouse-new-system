@@ -559,6 +559,13 @@ window.formatAmount = function(value) {
         return widest > 0 ? Math.max(88, Math.ceil(widest) + 30) : 112;
     }
 
+    // Room for a text column to read in about two lines, in rem. Without a floor
+    // the browser squeezes text columns first when a table has many columns.
+    function textColumnWidth(longest, isDense) {
+        const perLine = Math.max(longest > 18 ? 14 : 0, Math.ceil(longest / 2) + 2);
+        return Math.min(perLine, isDense ? 22 : 28) * 0.48 + (isDense ? 1 : 1.7);
+    }
+
     // Commas in amounts, numbers lined up on the right, codes on one line
     function formatNumberColumns(table) {
         const headerRow = getHeaderRow(table);
@@ -567,6 +574,14 @@ window.formatAmount = function(value) {
         if (rows.length === 0) {
             return;
         }
+
+        // Tables with many columns use tighter spacing
+        const isDense = headerRow.cells.length > 10;
+        table.classList.toggle('app-table-dense', isDense);
+
+        // Read every cell before changing any, so the page is laid out once
+        const longestLines = Array.from(headerRow.cells).map((th, index) => Math.max(...rows.map(row =>
+            Math.max(...row.cells[index].innerText.split('\n').map(line => line.trim().length)))));
 
         Array.from(headerRow.cells).forEach((th, index) => {
             if (th.classList.contains('table-actions-head')) {
@@ -598,6 +613,11 @@ window.formatAmount = function(value) {
             // The first column names the row (an ID or number), so it stays left
             const isNumberColumn = index > 0 && numbers > 0 && others === 0;
             th.classList.toggle('cell-number', isNumberColumn);
+            if (others > 0) {
+                th.style.setProperty('min-width', textColumnWidth(longestLines[index], isDense).toFixed(2) + 'rem', 'important');
+            } else {
+                th.style.removeProperty('min-width');
+            }
             cells.forEach(cell => cell.classList.toggle('cell-number', isNumberColumn));
         });
     }

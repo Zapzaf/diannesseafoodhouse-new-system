@@ -605,3 +605,7 @@ body {
 .input-group-sm ~ .dropdown > .btn-sm,
 .input-group-sm ~ .btn-sm,
 .input-group-sm ~ .form-select { min-height: 2.4rem !important; height: 2.4rem; }
+
+/* Tables with many columns: less space between columns, more for the text */
+.main-content table.table.app-table.app-table-dense thead th,
+.app-table.app-table-dense tbody td { padding-left: 0.5rem !important; padding-right: 0.5rem !important; }

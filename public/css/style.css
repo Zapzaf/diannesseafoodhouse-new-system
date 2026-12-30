@@ -4094,7 +4094,8 @@ body.bg-body.text-main {
 
 .main-content .table tbody td,
 .datatable-table tbody td {
-    overflow-wrap: anywhere;
+    /* Not "anywhere": that lets columns shrink until words break mid-letter */
+    overflow-wrap: break-word;
 }
 
 .main-content .table tbody td.text-nowrap,
@@ -4283,7 +4284,7 @@ body.bg-body.text-main {
 .app-table tbody td {
     white-space: normal;
     overflow: hidden;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-overflow: ellipsis;
 }
 
