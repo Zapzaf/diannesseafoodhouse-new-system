@@ -914,7 +914,10 @@
                 };
                 // Any same-tab link to another page on this site, and any form
                 // submit — both trigger a full reload, so both get the bar.
-                document.addEventListener('click', (event) => {
+                // Listen on window: it runs after every document listener, so a click
+                // the table code handles in place (paging, search) is already
+                // defaultPrevented here and doesn't cover the page.
+                window.addEventListener('click', (event) => {
                     const link = event.target.closest('a[href]');
                     if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
                     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -924,7 +927,7 @@
                     startNavProgress();
                     window.Skeleton.showPage(link.href);
                 });
-                document.addEventListener('submit', (event) => {
+                window.addEventListener('submit', (event) => {
                     if (event.defaultPrevented) return;
                     startNavProgress();
                     // Filters and searches open another page. Saves keep the form

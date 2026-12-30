@@ -44,3 +44,14 @@ it('gives list tables one skeleton cell per column', function () {
     expect(substr_count($html, '<tr class="skeleton-row"'))->toBe(3)
         ->and(substr_count($html, '<td'))->toBe(12);
 });
+
+it('decides on the page skeleton after the tables have handled the click', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $html = $this->actingAs($admin)->get(route('suppliers.index'))->assertOk()->getContent();
+
+    // On document these run before the table paging listener, which left the
+    // page covered for 10 seconds although the new rows were already there.
+    expect($html)
+        ->toMatch("/window\\.addEventListener\\('click'(?:(?!addEventListener).)*Skeleton\\.showPage\\(link/s")
+        ->toMatch("/window\\.addEventListener\\('submit'(?:(?!addEventListener).)*Skeleton\\.showPage\\(button/s");
+});
