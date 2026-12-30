@@ -1,3 +1,8 @@
+// Amount for display, such as 1,250.00. Never use it to fill an input.
+window.formatAmount = function(value) {
+    return Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+
 /*!
     * Start Bootstrap - SB Admin Pro v2.0.5 (https://shop.startbootstrap.com/product/sb-admin-pro)
     * Copyright 2013-2023 Start Bootstrap
@@ -408,18 +413,20 @@
 
         const headers = Array.from(headerRow.cells || []);
         const actionIndex = headers.findIndex(th => th.classList.contains('table-actions-head'));
-        const actionWidth = 224;
-        const columnWidth = 144;
         const columnCount = headers.length;
 
         if (columnCount === 0) {
             return;
         }
 
-        const nonActionColumns = actionIndex >= 0 ? Math.max(0, columnCount - 1) : columnCount;
-        const minTableWidth = Math.max(720, (nonActionColumns * columnWidth) + (actionIndex >= 0 ? actionWidth : 0));
-
-        table.style.setProperty('--app-table-min-width', `${minTableWidth}px`);
+        const actionCells = actionIndex < 0 ? [] : Array.from(table.tBodies || []).flatMap(tbody =>
+            Array.from(tbody.rows || []).map(row => row.cells[actionIndex]).filter(Boolean)
+        );
+        actionCells.forEach(cell => {
+            ensureActionGroup(cell);
+            collapseRowActions(cell);
+        });
+        const actionWidth = measureActionWidth(actionCells);
         table.style.setProperty('--app-table-action-width', `${actionWidth}px`);
 
         let colgroup = table.querySelector(':scope > colgroup[data-app-table-layout="1"]');
@@ -455,18 +462,151 @@
             headerCell.style.maxWidth = stabilizedWidthPx;
         }
 
-        Array.from(table.tBodies || []).forEach(tbody => {
-            Array.from(tbody.rows || []).forEach(row => {
-                const actionCell = row.cells[actionIndex];
-                if (!actionCell) {
-                    return;
-                }
-                actionCell.style.width = stabilizedWidthPx;
-                actionCell.style.minWidth = stabilizedWidthPx;
-                actionCell.style.maxWidth = stabilizedWidthPx;
-                ensureActionGroup(actionCell);
-            });
+        actionCells.forEach(actionCell => {
+            actionCell.style.width = stabilizedWidthPx;
+            actionCell.style.minWidth = stabilizedWidthPx;
+            actionCell.style.maxWidth = stabilizedWidthPx;
         });
+    }
+
+    // The button a row action is made of, or null when it is something that
+    // can't go in a menu (a form with fields to fill in, a dropdown, text).
+    function rowActionButton(node) {
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+            return null;
+        }
+        if (node.matches('a.btn, button.btn')) {
+            return node.dataset.bsToggle === 'dropdown' ? null : node;
+        }
+        if (node.matches('form')) {
+            const buttons = node.querySelectorAll('button.btn');
+            const fields = node.querySelectorAll('input:not([type="hidden"]), select, textarea');
+            return buttons.length === 1 && fields.length === 0 ? buttons[0] : null;
+        }
+        return null;
+    }
+
+    // Rows with three or more buttons keep the main one (or those marked
+    // data-row-action="visible") and move the rest into a "More" menu.
+    // The original elements are moved, so their links, forms and click
+    // handlers keep working.
+    function collapseRowActions(actionCell) {
+        if (actionCell.querySelector('.dropdown-menu')) {
+            return;
+        }
+
+        const group = actionCell.querySelector(':scope > .app-action-group, :scope > .action-btns, :scope > .inventory-action-group, :scope > .btn-group, :scope > .d-flex, :scope > .d-inline-flex');
+        if (!group) {
+            return;
+        }
+
+        const actions = Array.from(group.children)
+            .map(node => ({ node: node, button: rowActionButton(node) }))
+            .filter(action => action.button && !action.node.classList.contains('d-none') && !action.button.classList.contains('d-none'));
+        if (actions.length < 3) {
+            return;
+        }
+
+        const nameOf = button => (button.textContent.trim() || button.title || button.dataset.bsOriginalTitle || button.getAttribute('aria-label') || '').trim();
+        // An action nobody can name must stay on show as its own icon.
+        const named = actions.filter(action => nameOf(action.button) !== '');
+        let visible = actions.filter(action => action.button.dataset.rowAction === 'visible');
+        if (visible.length === 0) {
+            visible = [actions.find(action => /^(view|show|open|details)/i.test(nameOf(action.button))) || actions[0]];
+        }
+        const extra = named.filter(action => !visible.includes(action));
+        if (extra.length < 2) {
+            return;
+        }
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'dropdown d-inline-flex';
+        wrapper.innerHTML = '<button type="button" class="btn btn-sm row-menu-toggle" data-bs-toggle="dropdown" data-bs-boundary="viewport" data-bs-popper-config=\'{"strategy":"fixed"}\' aria-expanded="false" aria-label="More actions" title="More actions"><i data-lucide="more-horizontal"></i></button><ul class="dropdown-menu dropdown-menu-end row-menu"></ul>';
+        const menu = wrapper.querySelector('ul');
+
+        extra.forEach(action => {
+            const button = action.button;
+            const name = nameOf(button);
+            const isDanger = /btn-(outline-)?danger/.test(button.className);
+            if (button.textContent.trim() === '') {
+                const label = document.createElement('span');
+                label.textContent = name;
+                button.appendChild(label);
+            }
+            button.removeAttribute('title');
+            Array.from(button.classList)
+                .filter(name => name === 'btn' || /^btn-(sm|lg|icon|icon-sm|(outline-)?(primary|secondary|success|danger|warning|info|light|dark))$/.test(name) || /^text-(white|dark)$/.test(name))
+                .forEach(name => button.classList.remove(name));
+            button.classList.add('dropdown-item');
+            button.classList.toggle('is-danger', isDanger);
+
+            const item = document.createElement('li');
+            item.appendChild(action.node);
+            menu.appendChild(item);
+        });
+
+        group.appendChild(wrapper);
+    }
+
+    // Wide enough for the widest row of buttons
+    function measureActionWidth(cells) {
+        let widest = 0;
+        cells.forEach(cell => {
+            const group = cell.querySelector(':scope > .app-action-group, :scope > .action-btns, :scope > .inventory-action-group');
+            const nodes = Array.from((group || cell).children);
+            widest = Math.max(widest, nodes.reduce((sum, node) => sum + node.offsetWidth + 4, 0));
+        });
+        return widest > 0 ? Math.max(88, Math.ceil(widest) + 30) : 112;
+    }
+
+    // Commas in amounts, numbers lined up on the right, codes on one line
+    function formatNumberColumns(table) {
+        const headerRow = getHeaderRow(table);
+        const rows = Array.from(table.tBodies || []).flatMap(tbody => Array.from(tbody.rows || []))
+            .filter(row => headerRow && row.cells.length === headerRow.cells.length);
+        if (rows.length === 0) {
+            return;
+        }
+
+        Array.from(headerRow.cells).forEach((th, index) => {
+            if (th.classList.contains('table-actions-head')) {
+                return;
+            }
+
+            const cells = rows.map(row => row.cells[index]);
+            if (cells.some(cell => cell.querySelector('input, select, textarea, .skeleton'))) {
+                return;
+            }
+
+            let numbers = 0;
+            let others = 0;
+            cells.forEach(cell => {
+                const text = (cell.textContent || '').trim();
+                if (/^-?\u20B1\s?-?[\d,]+(\.\d+)?$/.test(text) || /^-?[\d,]+(\.\d+)?$/.test(text)) {
+                    numbers += 1;
+                } else if (!/^(|-|\u2014|\u2013|N\/A)$/.test(text)) {
+                    others += 1;
+                }
+
+                if (cell.childNodes.length === 1 && cell.firstChild.nodeType === Node.TEXT_NODE && /^-?\u20B1-?\d{4,}\.\d{2}$/.test(text)) {
+                    cell.textContent = text.replace(/\d{4,}/, digits => digits.replace(/\B(?=(\d{3})+$)/g, ','));
+                }
+                // Order numbers, vouchers and dates read as one piece
+                cell.classList.toggle('cell-nowrap', text.length > 0 && text.length <= 32 && /\d/.test(text) && !/\s\S+\s\S+\s\S+\s/.test(text));
+            });
+
+            // The first column names the row (an ID or number), so it stays left
+            const isNumberColumn = index > 0 && numbers > 0 && others === 0;
+            th.classList.toggle('cell-number', isNumberColumn);
+            cells.forEach(cell => cell.classList.toggle('cell-number', isNumberColumn));
+        });
+    }
+
+    function markScrollableTable(table) {
+        const wrapper = table.closest('.app-table-scroll');
+        if (wrapper) {
+            wrapper.classList.toggle('is-scrollable', wrapper.scrollWidth > wrapper.clientWidth + 1);
+        }
     }
 
     function attachTableSorting(table) {
@@ -642,7 +782,9 @@
             attachTableSorting(table);
             stabilizeActionColumnWidth(table);
             autoFormatCells(table);
+            formatNumberColumns(table);
         });
+        document.querySelectorAll('.main-content table.app-table').forEach(markScrollableTable);
 
         if (typeof window.refreshLucideIcons === 'function') {
             window.refreshLucideIcons();
@@ -650,6 +792,7 @@
     }
 
     window.WelheimUI.enhanceTables = enhanceAllTables;
+    window.addEventListener('resize', () => document.querySelectorAll('.main-content table.app-table').forEach(markScrollableTable));
     enhanceAllTables();
 
     const ajaxTableSelector = '.main-content .card, .main-content [data-ajax-table-container]';

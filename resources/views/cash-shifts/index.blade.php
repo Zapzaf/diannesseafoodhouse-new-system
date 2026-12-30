@@ -9,7 +9,7 @@
             <i data-lucide="wallet" class="me-1"></i> My Open Shift
         </a>
         @else
-        <a href="{{ route('cash-shifts.create') }}" class="btn btn-light text-primary">
+        <a href="{{ route('cash-shifts.create') }}" class="btn btn-primary">
             <i data-lucide="plus-circle" class="me-1"></i> Open Shift
         </a>
         @endif

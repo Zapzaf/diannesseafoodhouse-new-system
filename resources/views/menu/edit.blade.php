@@ -7,7 +7,7 @@
         <a class="btn btn-secondary text-white" href="{{ route('menus.show', $menu) }}">
             <i data-lucide="eye" class="me-1"></i> View
         </a>
-        <a class="btn btn-primary" href="{{ $returnUrl ?? route('menus.index') }}">
+        <a class="btn btn-light" href="{{ $returnUrl ?? route('menus.index') }}">
             <i data-lucide="arrow-left" class="me-1"></i> Back
         </a>
     </x-page-header>

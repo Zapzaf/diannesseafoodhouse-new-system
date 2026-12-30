@@ -298,7 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const inventoryAnalytics = @json($inventoryAnalytics);
     const deliveryAnalytics = @json($deliveryAnalytics);
     const productionAnalytics = @json($productionAnalytics);
-    const themePrimary = '#f07c59';
+    const themePrimary = '#c94a26';
 
     function moneyLabel(value) {
         return '₱' + Number(value || 0).toLocaleString(undefined, {
@@ -326,8 +326,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const revenueCtx = revenueCanvas.getContext('2d');
         const trendGradient = revenueCtx.createLinearGradient(0, 0, 0, 320);
-        trendGradient.addColorStop(0, 'rgba(240, 124, 89, 0.28)');
-        trendGradient.addColorStop(1, 'rgba(240, 124, 89, 0)');
+        trendGradient.addColorStop(0, 'rgba(201, 74, 38, 0.28)');
+        trendGradient.addColorStop(1, 'rgba(201, 74, 38, 0)');
 
         revenueChartInst = new Chart(revenueCtx, {
             type: 'line',
@@ -404,7 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         label: 'Deducted',
                         data: inventoryAnalytics.deducted,
                         borderColor: themePrimary,
-                        backgroundColor: 'rgba(240, 124, 89, 0.12)',
+                        backgroundColor: 'rgba(201, 74, 38, 0.12)',
                         borderWidth: 2,
                         fill: true,
                         tension: 0.35,
@@ -425,7 +425,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 datasets: [{
                     label: 'Delivered Quantity',
                     data: deliveryQuantities,
-                    backgroundColor: ['#f07c59', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#64748b'],
+                    backgroundColor: ['#c94a26', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#64748b'],
                     borderRadius: 8,
                     maxBarThickness: 38
                 }]
@@ -453,7 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         label: 'Inputs Used',
                         data: productionAnalytics.inputs,
                         borderColor: themePrimary,
-                        backgroundColor: 'rgba(240, 124, 89, 0.12)',
+                        backgroundColor: 'rgba(201, 74, 38, 0.12)',
                         borderWidth: 2,
                         fill: true,
                         tension: 0.35,

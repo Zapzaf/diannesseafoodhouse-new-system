@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header title="Open Cash Shift" subtitle="Start a new shift with an opening cash float" icon="wallet">
-        <a class="btn btn-primary" href="{{ route('cash-shifts.index') }}">
+        <a class="btn btn-light" href="{{ route('cash-shifts.index') }}">
             <i data-lucide="arrow-left" class="me-1"></i> Back
         </a>
     </x-page-header>

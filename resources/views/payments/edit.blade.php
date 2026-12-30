@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header :title="'Edit Payment #' . $payment->payment_id" subtitle="Update payment and remittance breakdown details" icon="edit">
-        <a class="btn btn-primary" href="{{ route('payments.show', $payment) }}">
+        <a class="btn btn-light" href="{{ route('payments.show', $payment) }}">
             <i class="me-1" data-lucide="arrow-left"></i> Back to Payment
         </a>
     </x-page-header>

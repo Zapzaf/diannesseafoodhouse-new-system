@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header title="Catering Inquiry" :subtitle="$inquiry->reference_code.' · '.$inquiry->client_name" icon="calendar-check">
-        <a class="btn btn-primary" href="{{ route('website.catering-inquiries.index') }}">
+        <a class="btn btn-light" href="{{ route('website.catering-inquiries.index') }}">
             <i class="me-1" data-lucide="arrow-left"></i> Back
         </a>
     </x-page-header>

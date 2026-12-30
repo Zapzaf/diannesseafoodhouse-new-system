@@ -2,7 +2,7 @@
 @section('page_title', 'New Discount Campaign - Dianne\'s Seafood House')
 @section('content')
 <x-page-header title="New Discount Campaign" subtitle="Create a promotional discount or coupon code" icon="tag">
-    <a class="btn btn-primary" href="{{ route('discount-campaigns.index') }}">
+    <a class="btn btn-light" href="{{ route('discount-campaigns.index') }}">
         <i data-lucide="arrow-left" class="me-1"></i> Back
     </a>
 </x-page-header>

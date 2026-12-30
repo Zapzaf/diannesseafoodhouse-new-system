@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header title="Add Menu Item" subtitle="Create a new menu item with ingredient recipe" icon="plus-circle">
-        <a class="btn btn-primary" href="{{ route('menus.index') }}">
+        <a class="btn btn-light" href="{{ route('menus.index') }}">
             <i data-lucide="arrow-left" class="me-1"></i> Back to Menu
         </a>
     </x-page-header>

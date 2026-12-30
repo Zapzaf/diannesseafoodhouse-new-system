@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header title="Record Payment" subtitle="Post payment for a menu order" icon="credit-card">
-        <a class="btn btn-primary" href="{{ route('payments.index') }}">
+        <a class="btn btn-light" href="{{ route('payments.index') }}">
             <i class="me-1" data-lucide="arrow-left"></i> Back to Payments
         </a>
     </x-page-header>

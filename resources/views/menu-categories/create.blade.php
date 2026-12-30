@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header title="Add Menu Category" subtitle="Create a new category for organizing menu items" icon="tag">
-        <a class="btn btn-primary" href="{{ route('menu-categories.index') }}">
+        <a class="btn btn-light" href="{{ route('menu-categories.index') }}">
             <i class="me-1" data-lucide="arrow-left"></i> Back
         </a>
     </x-page-header>

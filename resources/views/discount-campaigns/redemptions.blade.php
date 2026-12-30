@@ -2,7 +2,7 @@
 @section('page_title', 'Redemption History - Dianne\'s Seafood House')
 @section('content')
 <x-page-header title="Redemption History" :subtitle="$campaign->name" icon="history">
-    <a class="btn btn-primary" href="{{ route('discount-campaigns.index') }}">
+    <a class="btn btn-light" href="{{ route('discount-campaigns.index') }}">
         <i data-lucide="arrow-left" class="me-1"></i> Back
     </a>
 </x-page-header>

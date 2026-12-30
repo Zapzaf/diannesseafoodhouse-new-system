@@ -2,7 +2,7 @@
 @section('page_title', 'Payments')
 @section('content')
     <x-page-header title="Payments" subtitle="Review recorded payments, methods, and receivable coverage" icon="credit-card">
-        <a href="{{ route('payments.create') }}" class="btn btn-light text-primary">
+        <a href="{{ route('payments.create') }}" class="btn btn-primary">
             <i data-lucide="plus-circle" class="me-1"></i> Record Payment
         </a>
     </x-page-header>
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <td>${ctx.escapeHtml(payment.customer_name || '—')}</td>
                     <td>${ctx.escapeHtml(payment.room_or_order || '—')}</td>
                     <td><span class="badge bg-secondary">${ctx.escapeHtml(payment.method || '')}</span></td>
-                    <td class="fw-semibold">\u20B1${Number(payment.amount || 0).toFixed(2)}</td>
+                    <td class="fw-semibold">\u20B1${formatAmount(payment.amount || 0)}</td>
                     <td class="text-muted small">${ctx.escapeHtml(payment.reference_number || '-')}</td>
                     <td class="table-actions-cell text-nowrap">${detailAction}${receiptAction}</td>
                 </tr>

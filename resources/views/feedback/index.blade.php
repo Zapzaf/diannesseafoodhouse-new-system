@@ -2,7 +2,7 @@
 @section('page_title', 'Customer Feedback - Dianne Seafood House')
 @section('content')
 <x-page-header title="Customer Feedback" subtitle="Collected customer satisfaction responses" icon="message-square">
-    <a href="{{ route('feedback.create') }}" class="btn btn-light text-primary">
+    <a href="{{ route('feedback.create') }}" class="btn btn-primary">
         <i data-lucide="plus" class="me-1"></i> Record Feedback
     </a>
 </x-page-header>

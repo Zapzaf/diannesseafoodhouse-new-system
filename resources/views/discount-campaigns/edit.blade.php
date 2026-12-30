@@ -2,7 +2,7 @@
 @section('page_title', 'Edit Discount Campaign - Dianne\'s Seafood House')
 @section('content')
 <x-page-header title="Edit Discount Campaign" :subtitle="$campaign->name" icon="tag">
-    <a class="btn btn-primary" href="{{ route('discount-campaigns.index') }}">
+    <a class="btn btn-light" href="{{ route('discount-campaigns.index') }}">
         <i data-lucide="arrow-left" class="me-1"></i> Back
     </a>
 </x-page-header>

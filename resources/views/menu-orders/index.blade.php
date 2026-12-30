@@ -130,9 +130,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     <td class="fw-semibold">${ctx.escapeHtml(order.order_number || ('SALES-BR' + order.branch_id + '-' + order.id))}</td>
                     <td>${ctx.escapeHtml(customer)}</td>
                     <td>${ctx.escapeHtml(order.branch ? order.branch.name : '\u2014')}</td>
-                    <td>\u20B1${Number(order.total_amount || 0).toFixed(2)}</td>
-                    <td class="text-success">\u20B1${Number(order.amount_paid || 0).toFixed(2)}</td>
-                    <td class="${Number(order.balance || 0) > 0 ? 'text-danger fw-bold' : ''}">\u20B1${Number(order.balance || 0).toFixed(2)}</td>
+                    <td>\u20B1${formatAmount(order.total_amount || 0)}</td>
+                    <td class="text-success">\u20B1${formatAmount(order.amount_paid || 0)}</td>
+                    <td class="${Number(order.balance || 0) > 0 ? 'text-danger fw-bold' : ''}">\u20B1${formatAmount(order.balance || 0)}</td>
                     <td><span class="badge badge-status badge-${ctx.escapeHtml(order.payment_status || 'unpaid')}">${ctx.escapeHtml(order.payment_status || 'unpaid')}</span></td>
                     <td><span class="badge badge-status badge-${ctx.escapeHtml(order.status || 'open')}">${ctx.escapeHtml(order.status || 'open')}</span></td>
                     <td class="table-actions-cell text-nowrap">

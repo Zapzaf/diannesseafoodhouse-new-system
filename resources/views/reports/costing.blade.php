@@ -2,7 +2,7 @@
 @section('page_title', 'Costing Reports - Dianne Seafood House')
 @section('content')
 <x-page-header title="Costing Reports" subtitle="Price change requests, approvals, and audit history" icon="dollar-sign">
-    <a href="{{ route('reports.costing.create') }}" class="btn btn-light">
+    <a href="{{ route('reports.costing.create') }}" class="btn btn-primary">
         <i data-lucide="plus" class="me-1"></i> New Costing Report
     </a>
 </x-page-header>
@@ -59,7 +59,7 @@
         <div class="col-xl-3 col-md-6">
             <div class="card border-0 shadow-sm">
                 <div class="card-body d-flex align-items-center gap-3">
-                    <div class="rounded-circle p-3" style="background-color: rgba(240, 124, 89, 0.1) !important;">
+                    <div class="rounded-circle p-3" style="background-color: rgba(201, 74, 38, 0.1) !important;">
                         <i data-lucide="file-text" class="text-primary" style="width:24px;height:24px;"></i>
                     </div>
                     <div>
@@ -195,9 +195,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     </td>
                     <td class="text-muted small">${ctx.escapeHtml(row.branch_name)}</td>
                     <td class="text-end text-nowrap">
-                        <span class="text-muted small">₱${Number(row.current_price || 0).toFixed(2)}</span>
+                        <span class="text-muted small">₱${formatAmount(row.current_price || 0)}</span>
                         <i data-lucide="arrow-right" class="mx-1 text-muted" style="width:12px;height:12px;"></i>
-                        <span class="fw-semibold">₱${Number(row.proposed_price || 0).toFixed(2)}</span>
+                        <span class="fw-semibold">₱${formatAmount(row.proposed_price || 0)}</span>
                         <div class="small fw-semibold ${deltaClass}">${deltaSign}${delta.toFixed(2)}</div>
                     </td>
                     <td><span class="badge bg-primary bg-opacity-10 text-primary">${ctx.escapeHtml(row.source_label)}</span></td>
@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', function () {
         emptyMessage: 'No items found.',
         colspan: 5,
         renderRow: function (row, ctx) {
-            const latestCost = row.latest_unit_cost !== null ? '₱' + Number(row.latest_unit_cost).toFixed(2) : '-';
+            const latestCost = row.latest_unit_cost !== null ? '₱' + formatAmount(row.latest_unit_cost) : '-';
             return `
                 <tr>
                     <td class="fw-semibold">
@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div class="small text-muted">${ctx.escapeHtml(row.location_name)} / ${ctx.escapeHtml(row.category_name)}</div>
                     </td>
                     <td>${ctx.escapeHtml(row.branch_name)}</td>
-                    <td class="text-end">₱${Number(row.unit_price || 0).toFixed(2)}</td>
+                    <td class="text-end">₱${formatAmount(row.unit_price || 0)}</td>
                     <td class="text-end">${latestCost}</td>
                     <td class="table-actions-cell text-end">
                         <a href="${row.request_url}" class="btn btn-sm btn-primary text-white" title="Request price change">

@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header title="Add Table" subtitle="Create a new restaurant table for seating and order assignments." icon="plus-square">
-        <a class="btn btn-primary" href="{{ route('tables.index') }}">
+        <a class="btn btn-light" href="{{ route('tables.index') }}">
             <i class="me-1" data-lucide="arrow-left"></i> Back to Tables
         </a>
     </x-page-header>

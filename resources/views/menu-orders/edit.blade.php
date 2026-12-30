@@ -18,7 +18,7 @@
 
 @section('content')
     <x-page-header :title="'Edit Menu Order ' . $order->orderNumber()" subtitle="Update order details, and add, adjust, or remove menu items." icon="edit">
-        <a class="btn btn-primary" href="{{ route('menu-orders.show', $order) }}">
+        <a class="btn btn-light" href="{{ route('menu-orders.show', $order) }}">
             <i class="me-1" data-lucide="arrow-left"></i> Back to Order
         </a>
     </x-page-header>

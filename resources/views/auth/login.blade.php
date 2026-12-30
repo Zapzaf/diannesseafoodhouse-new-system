@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f07c59">
+    <meta name="theme-color" content="#c94a26">
     <title>Login - Dianne Seafood House</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/icons/favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/icons/favicon-32x32.png') }}">
@@ -11,7 +11,8 @@
     <link rel="apple-touch-icon" href="{{ asset('assets/icons/apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('assets/icons/site.webmanifest') }}">
     <link href="{{ asset('css/styles-old.css') }}" rel="stylesheet" />
-    <link href="{{ asset('css/style.css') }}" rel="stylesheet" />
+    <link href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}" rel="stylesheet" />
+    <link href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}" rel="stylesheet" />
     <style>
         /* Typing animation for the brand tagline */
         #loginTagline {

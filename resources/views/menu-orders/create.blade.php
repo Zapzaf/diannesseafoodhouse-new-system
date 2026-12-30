@@ -32,7 +32,7 @@
 
 @section('content')
     <x-page-header :title="$isEdit ? 'Edit Menu Order' : 'New Menu Order'" :subtitle="$isEdit ? 'Update this menu order' : 'Create a food order'" icon="shopping-bag">
-        <a class="btn btn-primary" href="{{ route('menu-orders.index') }}">
+        <a class="btn btn-light" href="{{ route('menu-orders.index') }}">
             <i class="me-1" data-lucide="arrow-left"></i> Back to Orders
         </a>
     </x-page-header>
@@ -1362,8 +1362,8 @@
                 '<td class="item-qty-cell">' +
                 '<input type="number" name="items[' + index + '][quantity]" class="form-control item-qty" min="1" max="999" value="' + escapeAttribute(item.qty) + '" required>' +
                 '</td>' +
-                '<td class="text-end item-unit-price">\u20B1' + Number(item.price).toFixed(2) + '</td>' +
-                '<td class="text-end fw-semibold item-line-total">\u20B1' + (Number(item.price) * item.qty).toFixed(2) + '</td>' +
+                '<td class="text-end item-unit-price">\u20B1' + formatAmount(item.price) + '</td>' +
+                '<td class="text-end fw-semibold item-line-total">\u20B1' + formatAmount(Number(item.price) * item.qty) + '</td>' +
                 '<td class="text-center">' +
                 '<button type="button" class="btn btn-sm btn-danger remove-item-row text-white" aria-label="Remove item">&times;</button>' +
                 '</td>';

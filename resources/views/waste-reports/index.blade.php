@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header title="Waste Reports" subtitle="Track unusable, expired, spoiled, or contaminated inventory" icon="alert-triangle">
-        <a href="{{ route('waste-reports.create') }}" class="btn btn-light text-primary">
+        <a href="{{ route('waste-reports.create') }}" class="btn btn-primary">
             <i data-lucide="plus" class="me-1"></i> Create Waste Report
         </a>
     </x-page-header>

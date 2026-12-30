@@ -2,7 +2,7 @@
 @section('page_title', 'Preview Z Reading - Dianne\'s Seafood House')
 @section('content')
 <x-page-header title="Preview Z Reading" :subtitle="$terminal->name . ' (' . $terminal->code . ') — ' . \Carbon\Carbon::parse($businessDate)->format('M d, Y')" icon="lock">
-    <a class="btn btn-primary" href="{{ route('reports.z-reading.index') }}">
+    <a class="btn btn-light" href="{{ route('reports.z-reading.index') }}">
         <i data-lucide="arrow-left" class="me-1"></i> Back
     </a>
 </x-page-header>

@@ -194,7 +194,7 @@
 .costing-combobox .combobox-option:last-child { border-bottom: none; }
 .costing-combobox .combobox-option:hover,
 .costing-combobox .combobox-option.active {
-    background: rgba(var(--primary-color-rgb, 240, 124, 89), .12);
+    background: rgba(var(--primary-color-rgb, 201, 74, 38), .12);
 }
 .costing-combobox .combobox-empty {
     padding: 14px;

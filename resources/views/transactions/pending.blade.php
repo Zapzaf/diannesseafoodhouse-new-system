@@ -5,7 +5,7 @@
     <a href="{{ route('transactions.index') }}" class="btn btn-light text-primary">
         <i data-lucide="list" class="me-1"></i> All Transactions
     </a>
-    <a href="{{ route('transactions.create') }}" class="btn btn-light text-primary">
+    <a href="{{ route('transactions.create') }}" class="btn btn-primary">
         <i data-lucide="plus-circle" class="me-1"></i> New Transaction
     </a>
 </x-page-header>

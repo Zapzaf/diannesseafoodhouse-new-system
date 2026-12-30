@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
         const grandTotalEl = document.getElementById('grandTotal');
-        if (grandTotalEl) grandTotalEl.textContent = '₱' + grandTotal.toFixed(2);
+        if (grandTotalEl) grandTotalEl.textContent = '₱' + formatAmount(grandTotal);
     }
 
     // Mirror the server's "each item needs an amount" rule client-side, so a

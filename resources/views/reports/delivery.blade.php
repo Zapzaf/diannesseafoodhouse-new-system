@@ -69,7 +69,7 @@
         <div class="col-md-4">
             <div class="card border-0 shadow-sm">
                 <div class="card-body d-flex align-items-center gap-3">
-                    <div class="rounded-circle p-3" style="background-color: rgba(240, 124, 89, 0.1) !important;">
+                    <div class="rounded-circle p-3" style="background-color: rgba(201, 74, 38, 0.1) !important;">
                         <i data-lucide="wallet" class="text-primary" style="width:24px;height:24px;"></i>
                     </div>
                     <div>
@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <td class="fw-semibold">${ctx.escapeHtml(row.item_name)}</td>
                     <td class="text-end">${Number(row.quantity || 0).toFixed(2)}</td>
                     <td>${ctx.escapeHtml(row.unit || '')}</td>
-                    <td class="text-end fw-semibold">₱${Number(row.cost || 0).toFixed(2)}</td>
+                    <td class="text-end fw-semibold">₱${formatAmount(row.cost || 0)}</td>
                     <td><span class="badge-status badge-${ctx.escapeHtml(row.status)}">${ctx.escapeHtml(statusLabel)}</span></td>
                     <td class="text-muted small">${ctx.escapeHtml(row.approved_by || '—')}</td>
                     <td class="text-muted small">${ctx.escapeHtml(row.created_by || '—')}</td>

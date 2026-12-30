@@ -2,7 +2,7 @@
 @section('page_title', 'Branches')
 @section('content')
     <x-page-header title="Branches" subtitle="Manage branch details and manager assignments" icon="map-pin">
-        <a href="{{ route('branches.create') }}" class="btn btn-light text-primary">
+        <a href="{{ route('branches.create') }}" class="btn btn-primary">
             <i data-lucide="plus-circle" class="me-1"></i> Add Branch
         </a>
     </x-page-header>

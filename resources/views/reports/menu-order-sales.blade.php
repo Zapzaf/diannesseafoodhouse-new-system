@@ -348,10 +348,10 @@ document.addEventListener('DOMContentLoaded', function () {
         colspan: 12,
         renderRow: function (row, ctx) {
             const discountCell = row.discount_type && row.discount_type !== 'none'
-                ? `${ctx.escapeHtml(row.discount_type.charAt(0).toUpperCase() + row.discount_type.slice(1))} (₱${Number(row.discount_amount || 0).toFixed(2)})`
+                ? `${ctx.escapeHtml(row.discount_type.charAt(0).toUpperCase() + row.discount_type.slice(1))} (₱${formatAmount(row.discount_amount || 0)})`
                 : '—';
             const promoCell = row.promo_discount_amount > 0
-                ? `${ctx.escapeHtml(row.promo_discount_label || (row.promo_discount_source ? row.promo_discount_source.charAt(0).toUpperCase() + row.promo_discount_source.slice(1) : ''))} (₱${Number(row.promo_discount_amount || 0).toFixed(2)})`
+                ? `${ctx.escapeHtml(row.promo_discount_label || (row.promo_discount_source ? row.promo_discount_source.charAt(0).toUpperCase() + row.promo_discount_source.slice(1) : ''))} (₱${formatAmount(row.promo_discount_amount || 0)})`
                 : '—';
 
             return `
@@ -364,9 +364,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     <td><span class="badge bg-secondary">${ctx.escapeHtml(row.method.charAt(0).toUpperCase() + row.method.slice(1))}</span></td>
                     <td class="small">${discountCell}</td>
                     <td class="small">${promoCell}</td>
-                    <td class="text-end">₱${Number(row.gross || 0).toFixed(2)}</td>
-                    <td class="text-end">₱${Number(row.vat || 0).toFixed(2)}</td>
-                    <td class="text-end fw-semibold">₱${Number(row.net || 0).toFixed(2)}</td>
+                    <td class="text-end">₱${formatAmount(row.gross || 0)}</td>
+                    <td class="text-end">₱${formatAmount(row.vat || 0)}</td>
+                    <td class="text-end fw-semibold">₱${formatAmount(row.net || 0)}</td>
                     <td class="text-muted small">${ctx.escapeHtml(row.received_by || '—')}</td>
                 </tr>
             `;

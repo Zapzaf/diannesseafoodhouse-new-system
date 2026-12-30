@@ -119,8 +119,8 @@ ReportUtils.initPeriodFilter('#reportPeriodForm');
 const revCtx = document.getElementById('revenueTrendChart');
 if (revCtx) {
     const rootStyles = getComputedStyle(document.documentElement);
-    const themePrimary = rootStyles.getPropertyValue('--primary-color').trim() || '#f07c59';
-    const themePrimaryRgb = rootStyles.getPropertyValue('--primary-color-rgb').trim() || '240, 124, 89';
+    const themePrimary = rootStyles.getPropertyValue('--primary-color').trim() || '#c94a26';
+    const themePrimaryRgb = rootStyles.getPropertyValue('--primary-color-rgb').trim() || '201, 74, 38';
 
     new Chart(revCtx, {
         type: 'line',

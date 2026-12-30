@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header title="Contact Message" :subtitle="$contactMessage->subject" icon="mail">
-        <a class="btn btn-primary" href="{{ route('website.contact-messages.index') }}">
+        <a class="btn btn-light" href="{{ route('website.contact-messages.index') }}">
             <i class="me-1" data-lucide="arrow-left"></i> Back
         </a>
     </x-page-header>

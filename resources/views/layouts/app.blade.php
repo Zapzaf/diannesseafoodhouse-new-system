@@ -24,7 +24,7 @@
         <meta property="og:type" content="website" />
 
         <!-- PWA Meta Tags -->
-        <meta name="theme-color" content="#f07c59" />
+        <meta name="theme-color" content="#c94a26" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -79,6 +79,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
         
         <link href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}" rel="stylesheet" />
+        <link href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}" rel="stylesheet" />
         @php
             try {
                 $customSidebarLight = \App\Models\AppSetting::get('sidebar_bg_light');
@@ -86,14 +87,29 @@
             } catch (\Throwable $e) {
                 $customSidebarLight = $customSidebarDark = null;
             }
+
+            // Keep the menu readable on any custom sidebar color: light text on
+            // a dark color, dark text on a light one.
+            $sidebarTextVars = function (string $hex, bool $darkMode): string {
+                [$r, $g, $b] = sscanf(ltrim($hex, '#'), '%02x%02x%02x');
+                $brightness = 0.299 * $r + 0.587 * $g + 0.114 * $b;
+                if ($darkMode ? $brightness < 45 : $brightness > 235) {
+                    return ''; // Close to the standard sidebar, so the standard text colors fit
+                }
+                $isDark = $brightness < 140;
+
+                return $isDark
+                    ? '--text-sidebar: #dfe5ea; --text-sidebar-strong: #ffffff; --text-sidebar-muted: #c3ccd4; --text-sidebar-current: #ffffff; --bg-sidebar-hover: rgba(255, 255, 255, 0.1); --bg-sidebar-active: rgba(255, 255, 255, 0.18); --sidebar-border: rgba(255, 255, 255, 0.16);'
+                    : '--text-sidebar: #37424d; --text-sidebar-strong: #1f2933; --text-sidebar-muted: #4b5763; --text-sidebar-current: #1f2933; --bg-sidebar-hover: rgba(0, 0, 0, 0.05); --bg-sidebar-active: rgba(0, 0, 0, 0.1); --sidebar-border: rgba(0, 0, 0, 0.12);';
+            };
         @endphp
         @if($customSidebarLight || $customSidebarDark)
         <style>
             @if($customSidebarLight)
-            :root { --bg-sidebar: {{ $customSidebarLight }}; }
+            :root { --bg-sidebar: {{ $customSidebarLight }}; {{ $sidebarTextVars($customSidebarLight, false) }} }
             @endif
             @if($customSidebarDark)
-            [data-bs-theme="dark"] { --bg-sidebar: {{ $customSidebarDark }}; }
+            [data-bs-theme="dark"] { --bg-sidebar: {{ $customSidebarDark }}; {{ $sidebarTextVars($customSidebarDark, true) }} }
             @endif
         </style>
         @endif
@@ -139,7 +155,7 @@
                     }
                 @endphp
                 <div class="dropdown d-lg-none mx-3 mb-3">
-                    <button class="btn btn-primary dropdown-toggle d-flex align-items-center justify-content-between w-100 py-2.5 px-3 fw-semibold text-white" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 8px;">
+                    <button class="btn btn-light dropdown-toggle d-flex align-items-center justify-content-between w-100 py-2.5 px-3 fw-semibold" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 8px;">
                         <span class="d-flex align-items-center gap-2">
                             <i data-lucide="git-branch" style="width: 16px; height: 16px;"></i>
                             <span>{{ $selectedBranchName }}</span>
@@ -717,7 +733,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                         <!-- Left: Sidebar Toggler and Title/Search placeholder -->
                         <div class="d-flex align-items-center gap-3 flex-grow-1 me-3">
-                            <button class="btn btn-secondary py-1.5 px-2 text-white border-0" id="sidebarToggle" title="Toggle sidebar">
+                            <button class="btn py-1.5 px-2 border-0" id="sidebarToggle" aria-label="Toggle sidebar" title="Toggle sidebar">
                                 <i data-lucide="panel-left" class="d-none d-lg-inline-block" style="width: 20px; height: 20px;"></i>
                                 <i data-lucide="menu" class="d-lg-none" style="width: 20px; height: 20px;"></i>
                             </button>
@@ -747,7 +763,7 @@
                                 }
                             @endphp
                             <div class="dropdown d-none d-lg-block">
-                                <button class="btn btn-primary dropdown-toggle d-flex align-items-center gap-2 py-2 px-3 fw-semibold text-white" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 8px;">
+                                <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2 py-2 px-3 fw-semibold" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 8px;">
                                     <i data-lucide="git-branch" style="width: 16px; height: 16px;"></i>
                                     <span>{{ $selectedBranchName }}</span>
                                 </button>

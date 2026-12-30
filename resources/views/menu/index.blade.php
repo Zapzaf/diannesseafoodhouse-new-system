@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header title="Menu Items" subtitle="Manage restaurant menu items and recipes" icon="coffee">
-        <a class="btn btn-light text-primary" href="{{ route('menus.create') }}">
+        <a class="btn btn-primary" href="{{ route('menus.create') }}">
             <i data-lucide="plus-circle" class="me-1"></i> Add Menu Item
         </a>
     </x-page-header>
@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <td class="fw-semibold">${ctx.escapeHtml(menu.name)}</td>
                     <td class="text-muted small text-nowrap" title="${ctx.escapeHtml(description)}">${ctx.escapeHtml(shortDescription || '—')}</td>
                     <td><span class="badge bg-secondary">${ctx.escapeHtml(menu.category || menu.category_label || '\u2014')}</span></td>
-                    <td>\u20B1${Number(menu.selling_price || 0).toFixed(2)}</td>
+                    <td>\u20B1${formatAmount(menu.selling_price || 0)}</td>
                     <td>${ingredientText}</td>
                     <td>${ctx.escapeHtml(menu.branch ? menu.branch.name : '\u2014')}</td>
                     <td class="table-actions-cell text-nowrap">

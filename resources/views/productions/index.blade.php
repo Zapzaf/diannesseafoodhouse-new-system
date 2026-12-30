@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header title="Production Orders" subtitle="Track production batches from raw inputs to finished outputs" icon="wrench">
-        <a href="{{ route('productions.create') }}" class="btn btn-light">
+        <a href="{{ route('productions.create') }}" class="btn btn-primary">
             <i data-lucide="plus" class="me-1"></i> Start Production
         </a>
     </x-page-header>

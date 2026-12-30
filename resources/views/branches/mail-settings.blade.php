@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function () {
         emails.forEach((email, index) => {
             const chip = document.createElement('span');
             chip.className = 'recipient-chip badge d-inline-flex align-items-center gap-1';
-            chip.style.cssText = 'background: rgba(var(--primary-color-rgb, 240, 124, 89), .15); color: var(--primary-color, #f07c59); font-size: .8rem; font-weight: 600; padding: .4rem .6rem; border-radius: 999px;';
+            chip.style.cssText = 'background: rgba(var(--primary-color-rgb, 201, 74, 38), .15); color: var(--primary-color, #c94a26); font-size: .8rem; font-weight: 600; padding: .4rem .6rem; border-radius: 999px;';
             chip.appendChild(document.createTextNode(email));
             const remove = document.createElement('button');
             remove.type = 'button';

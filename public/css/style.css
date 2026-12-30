@@ -2,9 +2,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-    --primary-color: #f07c59;
-    --primary-color-hover: #d96542;
-    --primary-color-rgb: 240, 124, 89;
+    --primary-color: #c94a26;
+    --primary-color-hover: #ad3d1d;
+    --primary-color-rgb: 201, 74, 38;
     --sidebar-width: 260px;
     --sidebar-collapsed-width: 70px;
     --transition-speed: 0.3s;
@@ -14,7 +14,7 @@
     --bg-card: #ffffff;
     --bg-sidebar: #1e2530;
     --bg-sidebar-hover: rgba(255, 255, 255, 0.05);
-    --bg-sidebar-active: rgba(240, 124, 89, 0.15);
+    --bg-sidebar-active: rgba(201, 74, 38, 0.15);
     --text-sidebar: #94a3b8;
     --text-sidebar-active: #ffffff;
     --border-color: #e2e8f0;
@@ -50,7 +50,7 @@
     --bg-card: #151c2c;
     --bg-sidebar: #0f131c;
     --bg-sidebar-hover: rgba(255, 255, 255, 0.04);
-    --bg-sidebar-active: rgba(240, 124, 89, 0.2);
+    --bg-sidebar-active: rgba(201, 74, 38, 0.2);
     --text-sidebar: #94a3b8;
     --text-sidebar-active: #ffffff;
     --border-color: #1e293b;
@@ -541,14 +541,14 @@ body {
 
 /* Make btn-light with text-primary look solid with an orange tint in dark mode */
 [data-bs-theme="dark"] .btn-light.text-primary {
-    background-color: rgba(240, 124, 89, 0.15) !important;
-    border-color: rgba(240, 124, 89, 0.3) !important;
+    background-color: rgba(201, 74, 38, 0.15) !important;
+    border-color: rgba(201, 74, 38, 0.3) !important;
     color: var(--primary-color) !important;
 }
 [data-bs-theme="dark"] .btn-light.text-primary:hover,
 [data-bs-theme="dark"] .btn-light.text-primary:focus {
-    background-color: rgba(240, 124, 89, 0.25) !important;
-    border-color: rgba(240, 124, 89, 0.45) !important;
+    background-color: rgba(201, 74, 38, 0.25) !important;
+    border-color: rgba(201, 74, 38, 0.45) !important;
 }
 .form-control:focus, .form-select:focus {
     border-color: var(--primary-color);
@@ -2764,14 +2764,18 @@ body.bg-light {
     color: var(--text-main);
 }
 
-a,
-.text-primary {
-    color: var(--primary-color) !important;
+/* No !important on links: it used to turn every menu link and link-button orange */
+a {
+    color: var(--link-color);
 }
 
 a:hover,
 a:focus {
-    color: var(--primary-color-hover) !important;
+    color: var(--link-color-hover);
+}
+
+.text-primary {
+    color: var(--primary-text) !important;
 }
 
 .bg-primary,
@@ -4795,7 +4799,7 @@ th.table-sortable {
     border: 1px solid var(--border-color) !important;
 }
 #globalSearchSuggestions .dropdown-header {
-    background-color: rgba(240, 124, 89, 0.05) !important;
+    background-color: rgba(201, 74, 38, 0.05) !important;
     color: var(--primary-color) !important;
     border-bottom: 1px solid var(--border-color);
     padding-top: 0.5rem;
@@ -4806,7 +4810,7 @@ th.table-sortable {
 }
 #globalSearchSuggestions .dropdown-item:hover,
 #globalSearchSuggestions .dropdown-item:focus {
-    background-color: rgba(240, 124, 89, 0.08) !important;
+    background-color: rgba(201, 74, 38, 0.08) !important;
     color: var(--primary-color) !important;
     outline: none;
 }
@@ -4840,7 +4844,7 @@ th.table-sortable {
 :root {
     --bg-sidebar: #ffffff;
     --bg-sidebar-hover: rgba(15, 23, 42, 0.055);
-    --bg-sidebar-active: rgba(240, 124, 89, 0.12);
+    --bg-sidebar-active: rgba(201, 74, 38, 0.12);
     --text-sidebar: #5b6577;
     --text-sidebar-strong: #1e293b;
     --text-sidebar-muted: #94a3b8;
@@ -4851,7 +4855,7 @@ th.table-sortable {
 [data-bs-theme="dark"] {
     --bg-sidebar: #0f131c;
     --bg-sidebar-hover: rgba(255, 255, 255, 0.05);
-    --bg-sidebar-active: rgba(240, 124, 89, 0.18);
+    --bg-sidebar-active: rgba(201, 74, 38, 0.18);
     --text-sidebar: #94a3b8;
     --text-sidebar-strong: #f8fafc;
     --text-sidebar-muted: rgba(148, 163, 184, 0.7);

@@ -2,7 +2,7 @@
 @section('page_title', 'Users')
 @section('content')
     <x-page-header title="Users" subtitle="Manage staff access, roles, and branch assignments" icon="user-check">
-        <a href="{{ route('users.create') }}" class="btn btn-light text-primary">
+        <a href="{{ route('users.create') }}" class="btn btn-primary">
             <i data-lucide="plus-circle" class="me-1"></i> Add User
         </a>
     </x-page-header>

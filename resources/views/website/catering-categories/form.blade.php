@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header :title="$category->exists ? 'Edit Catering Category' : 'New Catering Category'" :subtitle="$category->name" icon="layers">
-        <a class="btn btn-primary" href="{{ route('website.catering-categories.index') }}">
+        <a class="btn btn-light" href="{{ route('website.catering-categories.index') }}">
             <i class="me-1" data-lucide="arrow-left"></i> Back
         </a>
     </x-page-header>

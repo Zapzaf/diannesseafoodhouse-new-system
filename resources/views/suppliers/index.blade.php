@@ -3,7 +3,7 @@
 
 @section('content')
     <x-page-header title="Suppliers" subtitle="Manage external suppliers and contact details" icon="truck">
-        <a href="{{ route('suppliers.create') }}" class="btn btn-light text-primary">
+        <a href="{{ route('suppliers.create') }}" class="btn btn-primary">
             <i data-lucide="plus-circle" class="me-1"></i> Add Supplier
         </a>
     </x-page-header>

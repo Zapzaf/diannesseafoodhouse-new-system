@@ -147,7 +147,7 @@
 }
 .item-search-option:last-child { border-bottom: none; }
 .item-search-option:hover,
-.item-search-option.active { background: rgba(var(--primary-color-rgb, 240, 124, 89), .12); }
+.item-search-option.active { background: rgba(var(--primary-color-rgb, 201, 74, 38), .12); }
 .item-search-option .item-name { font-weight: 600; color: var(--text-main, #1e293b); }
 .item-search-option .item-meta {
     font-size: .78rem;
@@ -192,7 +192,7 @@
     transition: border-color .2s, box-shadow .2s;
 }
 .item-row:hover {
-    border-color: rgba(var(--primary-color-rgb, 240, 124, 89), .45);
+    border-color: rgba(var(--primary-color-rgb, 201, 74, 38), .45);
     box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
 }
 .item-row .remove-item-btn {
@@ -215,9 +215,9 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 6px;
-    background: rgba(var(--primary-color-rgb, 240, 124, 89), .12);
+    background: rgba(var(--primary-color-rgb, 201, 74, 38), .12);
     color: var(--text-main, #0f172a);
-    border: 1px solid rgba(var(--primary-color-rgb, 240, 124, 89), .25);
+    border: 1px solid rgba(var(--primary-color-rgb, 201, 74, 38), .25);
     padding: 5px 12px;
     border-radius: 999px;
     font-size: .82rem;
@@ -226,7 +226,7 @@
 .selected-item-badge .text-muted { color: var(--text-muted, #64748b) !important; }
 .selected-item-badge .clear-selection {
     cursor: pointer;
-    color: var(--primary-color, #f07c59);
+    color: var(--primary-color, #c94a26);
     font-weight: 700;
     margin-left: 2px;
 }
@@ -327,7 +327,7 @@
                 <span>${escapeHtml(item.location)}</span>
                 <span>${escapeHtml(item.category)}</span>
                 <span class="badge-stock ${stockClass}">${item.quantity} ${escapeHtml(item.unit)}</span>
-                <span>${item.price !== null ? '₱' + Number(item.price).toFixed(2) : '—'}</span>
+                <span>${item.price !== null ? '₱' + formatAmount(item.price) : '—'}</span>
             </div>
         `;
         return div;

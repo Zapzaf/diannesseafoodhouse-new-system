@@ -14,8 +14,8 @@ window.VoucherItemRepeater = {
     renderPreviewHtml: function (amountWVat, vatExempt, nonVat) {
         const split = this.computeVat(amountWVat);
         const total = split.net + split.vat + vatExempt + nonVat;
-        return '<span class="voucher-item-preview-total">₱' + total.toFixed(2) + '</span>' +
-            '<span class="voucher-item-preview-breakdown">Net ₱' + split.net.toFixed(2) + ' · VAT ₱' + split.vat.toFixed(2) + '</span>';
+        return '<span class="voucher-item-preview-total">₱' + formatAmount(total) + '</span>' +
+            '<span class="voucher-item-preview-breakdown">Net ₱' + formatAmount(split.net) + ' · VAT ₱' + formatAmount(split.vat) + '</span>';
     },
     initRepeater: function (containerId, templateId, addButtonId, onChange) {
         const container = document.getElementById(containerId);

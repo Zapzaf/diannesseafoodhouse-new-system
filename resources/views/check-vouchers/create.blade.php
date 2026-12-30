@@ -452,9 +452,9 @@ document.addEventListener('DOMContentLoaded', function () {
             vat = Math.round((amount - net) * 100) / 100;
         }
 
-        if (advanceNetAmount) advanceNetAmount.textContent = '₱' + net.toFixed(2);
-        if (advanceVatAmount) advanceVatAmount.textContent = '₱' + vat.toFixed(2);
-        if (advanceTotalAmount) advanceTotalAmount.textContent = '₱' + amount.toFixed(2);
+        if (advanceNetAmount) advanceNetAmount.textContent = '₱' + formatAmount(net);
+        if (advanceVatAmount) advanceVatAmount.textContent = '₱' + formatAmount(vat);
+        if (advanceTotalAmount) advanceTotalAmount.textContent = '₱' + formatAmount(amount);
     }
 
     advanceVatRadios.forEach(function (radio) {
@@ -477,7 +477,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const checked = prefilledPcvs.some(p => p.id === pcv.id) ? 'checked' : '';
             return '<div class="form-check">' +
                 '<input class="form-check-input pcv-checkbox" type="checkbox" name="petty_cash_voucher_ids[]" value="' + pcv.id + '" data-total="' + pcv.total + '" id="pcv-' + pcv.id + '" ' + checked + '>' +
-                '<label class="form-check-label" for="pcv-' + pcv.id + '">' + pcv.pcv_no + ' (' + pcv.date + ') — ₱' + Number(pcv.total).toFixed(2) + '</label>' +
+                '<label class="form-check-label" for="pcv-' + pcv.id + '">' + pcv.pcv_no + ' (' + pcv.date + ') — ₱' + formatAmount(pcv.total) + '</label>' +
                 '</div>';
         }).join('');
         pcvChecklist.querySelectorAll('.pcv-checkbox').forEach(function (checkbox) {
@@ -531,7 +531,7 @@ document.addEventListener('DOMContentLoaded', function () {
         fragment.querySelector('.apv-row-no').textContent = apv.apv_no;
         fragment.querySelector('.apv-row-id').value = apv.id;
         fragment.querySelector('.apv-row-vendor').textContent = apv.vendor_name || '—';
-        fragment.querySelector('.apv-row-balance').textContent = '₱' + Number(apv.remaining_balance).toFixed(2);
+        fragment.querySelector('.apv-row-balance').textContent = '₱' + formatAmount(apv.remaining_balance);
         fragment.querySelector('.apv-allocation-amount').value = Number(apv.remaining_balance).toFixed(2);
         apvAllocationsBody.appendChild(fragment);
 
@@ -572,7 +572,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'btn btn-sm btn-secondary text-white w-100 text-start mb-1 apv-result';
-            button.textContent = apv.apv_no + ' — ' + (apv.vendor_name || 'No vendor') + ' — Balance ₱' + Number(apv.remaining_balance).toFixed(2);
+            button.textContent = apv.apv_no + ' — ' + (apv.vendor_name || 'No vendor') + ' — Balance ₱' + formatAmount(apv.remaining_balance);
             button.addEventListener('click', function () {
                 addApvRow(apv);
             });
@@ -615,7 +615,7 @@ document.addEventListener('DOMContentLoaded', function () {
         serviceResults.innerHTML = services.map(function (service) {
             return '<button type="button" class="btn btn-sm btn-secondary text-white w-100 text-start mb-1 service-result" ' +
                 'data-id="' + service.id + '" data-supplier="' + (service.supplier_name || service.payor || '') + '" data-balance="' + service.remaining_balance + '" data-ref-no="' + service.ref_no + '">' +
-                service.ref_no + ' — ' + (service.supplier_name || service.payor || 'No supplier') + ' — Balance ₱' + Number(service.remaining_balance).toFixed(2) +
+                service.ref_no + ' — ' + (service.supplier_name || service.payor || 'No supplier') + ' — Balance ₱' + formatAmount(service.remaining_balance) +
                 '</button>';
         }).join('');
         serviceResults.querySelectorAll('.service-result').forEach(function (button) {
@@ -623,7 +623,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 serviceId.value = this.dataset.id;
                 payeeName.value = this.dataset.supplier;
                 if (linkedAmount) linkedAmount.value = parseFloat(this.dataset.balance).toFixed(2);
-                selectedServiceInfo.textContent = 'Paying Service ' + this.dataset.refNo + ' — Remaining balance: ₱' + Number(this.dataset.balance).toFixed(2);
+                selectedServiceInfo.textContent = 'Paying Service ' + this.dataset.refNo + ' — Remaining balance: ₱' + formatAmount(this.dataset.balance);
                 selectedServiceInfo.classList.remove('d-none');
                 serviceResults.innerHTML = '';
             });
@@ -671,7 +671,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let receiptRowIndex = 0;
 
     function money(value) {
-        return '₱' + Number(value || 0).toFixed(2);
+        return '₱' + formatAmount(value || 0);
     }
 
     function addReceiptRow(data) {
@@ -730,7 +730,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const net = totalAmount / 1.12;
         const vat = totalAmount - net;
-        standalonePreview.textContent = 'Net ₱' + net.toFixed(2) + ' · VAT ₱' + vat.toFixed(2) + ' · CV Total ₱' + (net + vat + totalExempt + totalNonVat).toFixed(2);
+        standalonePreview.textContent = 'Net ₱' + formatAmount(net) + ' · VAT ₱' + formatAmount(vat) + ' · CV Total ₱' + formatAmount(net + vat + totalExempt + totalNonVat);
     }
 
     addReceiptRowBtn.addEventListener('click', function () { addReceiptRow(); });

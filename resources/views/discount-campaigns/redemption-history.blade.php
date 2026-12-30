@@ -2,7 +2,7 @@
 @section('page_title', 'Coupon Redemption History - Dianne\'s Seafood House')
 @section('content')
 <x-page-header title="Coupon Redemption History" subtitle="Every promo discount ever applied, across all campaigns" icon="history">
-    <a class="btn btn-primary" href="{{ route('discount-campaigns.index') }}">
+    <a class="btn btn-light" href="{{ route('discount-campaigns.index') }}">
         <i data-lucide="arrow-left" class="me-1"></i> Back to Campaigns
     </a>
 </x-page-header>

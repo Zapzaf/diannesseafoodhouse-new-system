@@ -5,7 +5,7 @@
     <a class="btn btn-secondary text-white" href="{{ route('discount-campaigns.redemption-history') }}">
         <i data-lucide="history" class="me-1"></i> Redemption History
     </a>
-    <a class="btn btn-light text-primary" href="{{ route('discount-campaigns.create') }}">
+    <a class="btn btn-primary" href="{{ route('discount-campaigns.create') }}">
         <i data-lucide="plus-circle" class="me-1"></i> New Campaign
     </a>
 </x-page-header>

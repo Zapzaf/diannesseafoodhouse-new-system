@@ -12,7 +12,7 @@
         <div class="col-xl-3 col-md-6">
             <div class="card border-0 shadow-sm">
                 <div class="card-body d-flex align-items-center gap-3">
-                    <div class="rounded-circle p-3" style="background-color: rgba(240, 124, 89, 0.1) !important;">
+                    <div class="rounded-circle p-3" style="background-color: rgba(201, 74, 38, 0.1) !important;">
                         <i data-lucide="map-pin" class="text-primary" style="width:24px;height:24px;"></i>
                     </div>
                     <div>

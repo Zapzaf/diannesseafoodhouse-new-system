@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </td>
                 <td class="text-muted small">${ctx.escapeHtml(row.branch || '—')}</td>
                 <td class="text-muted small">${ctx.escapeHtml(statusLabel)}</td>
-                <td class="text-end fw-semibold text-nowrap">₱${Number(row.amount || 0).toFixed(2)}</td>
+                <td class="text-end fw-semibold text-nowrap">₱${formatAmount(row.amount || 0)}</td>
             </tr>
         `;
     }
@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <td class="text-muted small">${ctx.escapeHtml(row.branch || '—')}</td>
                 <td class="text-muted small">${ctx.escapeHtml(statusLabel)}</td>
                 <td class="text-muted small">${ctx.escapeHtml(row.linked_voucher || '—')}</td>
-                <td class="text-end fw-semibold text-nowrap">₱${Number(row.amount || 0).toFixed(2)}</td>
+                <td class="text-end fw-semibold text-nowrap">₱${formatAmount(row.amount || 0)}</td>
             </tr>
         `;
     }

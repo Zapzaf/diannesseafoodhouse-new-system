@@ -3,7 +3,7 @@
 @section('content')
     <x-page-header title="What's New" subtitle="Latest updates, improvements, and fixes to the system" icon="megaphone">
         @if(auth()->user()->isAdmin())
-        <a href="{{ route('changelog.create') }}" class="btn btn-light text-primary">
+        <a href="{{ route('changelog.create') }}" class="btn btn-primary">
             <i data-lucide="plus-circle" class="me-1"></i> New Update
         </a>
         @endif
